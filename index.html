@@ -360,11 +360,8 @@
     <div id="modal-gh-aktar" class="modal-arkaplan">
         <div class="modal-kutu modal-genis">
             <div class="modal-ust"><h3><i class="fa-brands fa-github"></i> GitHub'dan İçe Aktar</h3><button type="button" class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
-            <p class="modal-aciklama">Herkese açık GitHub depolarını seç, tek tıkla ArdLab projesi olsunlar. README açıklama olur, dil ve konular teknoloji etiketi olur.</p>
-            <form id="gh-aktar-formu" class="gh-arama">
-                <div class="gh-girdi"><span>github.com/</span><input type="text" id="gh-kullanici" maxlength="39" placeholder="kullanici-adi" autocomplete="off" spellcheck="false" required></div>
-                <button type="submit" class="btn-proje-kaydet"><i class="fa-solid fa-magnifying-glass"></i> Depoları Getir</button>
-            </form>
+            <p class="modal-aciklama">GitHub depolarını seç, tek tıkla ArdLab projesi olsunlar. README açıklama olur, dil ve konular teknoloji etiketi olur.</p>
+            <div id="gh-hesap"></div>
             <div id="gh-liste" class="gh-liste"></div>
             <div class="gh-alt" id="gh-alt" hidden>
                 <label class="gh-secenek"><input type="checkbox" id="gh-readme" checked> README'yi açıklama olarak kullan</label>

@@ -1151,7 +1151,8 @@ function projeKartiHTML(proje, sahip, ayar = {}) {
                 <button class="etkilesim-btn kaydet ${kayitli ? 'kaydedildi' : ''}" data-eylem="kaydet" data-anahtar="${esc(anahtar)}" title="${kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}"><i class="fa-${kayitli ? 'solid' : 'regular'} fa-bookmark"></i></button>
             </div>
             ${guvenliDemoLinki(proje.demoLink) ? `<button class="demo-rozet" data-eylem="demo-ac" data-anahtar="${esc(anahtar)}" title="Projeyi sayfadan çıkmadan dene"><span class="canli-nokta"></span> Canlı Demo</button>` : ''}
-            ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" class="proje-link-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> İncele</a>` : ''}
+            ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" class="proje-link-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> İncele</a>`
+                : proje.gizliRepo ? '<span class="gizli-repo-rozet" title="Kodu gizli bir GitHub deposunda"><i class="fa-solid fa-lock"></i> Gizli depo</span>' : ''}
         </div>
     </article>`;
 }

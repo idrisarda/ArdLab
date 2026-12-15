@@ -942,6 +942,9 @@ function ozellikDinleyicileriniBaslat() {
 function ozellikDurumunuSifirla() {
     Object.assign(D, { ilanlar: [], basvurular: [], sorular: [], cevaplar: [], oylar: [], sorularYuklendi: false });
     oyIndeksi(); cevapIndeksi();
+    // Çıkışta GitHub erişim anahtarı da silinir
+    try { sessionStorage.removeItem('ardlab_gh_oturum'); } catch (e) {}
+    if (typeof GH !== 'undefined') Object.assign(GH, { durum: 'bos', repolar: [], secili: new Set(), mesaj: '' });
 }
 
 /* =========================================================
@@ -1056,43 +1059,99 @@ async function iletisimSil(id) {
 }
 
 /* =========================================================
-   9. GITHUB'DAN İÇE AKTAR (GitHub'ın ücretsiz, herkese açık API'si)
-   Depolar listelenir, seçilenler proje olur:
+   9. GITHUB'DAN İÇE AKTAR (GitHub hesabı bağlanarak)
+   Kullanıcı GitHub hesabını Firebase Authentication ile (ücretsiz) bağlar.
+   GitHub'ın verdiği erişim anahtarı (token) SADECE bu sekmenin belleğinde
+   (sessionStorage) tutulur; veritabanına asla yazılmaz. Sekme kapanınca silinir.
+   Bağlı hesabın kendi depoları (gizliler dahil) listelenir, seçilenler proje olur:
    ad → başlık, README (yoksa açıklama) → açıklama, dil + konular → etiketler,
-   depo linki → GitHub linki, website → canlı demo.
+   depo linki → GitHub linki (gizli depoda link konmaz), website → canlı demo.
    Aynı depo iki kez eklenmez (projede "githubRepo" alanı tutulur).
    ========================================================= */
-const GH = { kullanici: '', durum: 'bos', repolar: [], secili: new Set(), mesaj: '', aktariliyor: false };
+const GH = { durum: 'bos', repolar: [], secili: new Set(), mesaj: '', aktariliyor: false };
+const GH_OTURUM = 'ardlab_gh_oturum';
+
+function ghOturum() {
+    try {
+        const o = JSON.parse(sessionStorage.getItem(GH_OTURUM) || 'null');
+        return o && o.uid === D.uid && o.token ? o : null;     // başka ArdLab hesabının oturumu kullanılamaz
+    } catch (e) { return null; }
+}
+function ghIstek(yol, ek = {}) {
+    const o = ghOturum();
+    return fetch('https://api.github.com' + yol, { ...ek, headers: { Accept: 'application/vnd.github+json', ...(o ? { Authorization: 'Bearer ' + o.token } : {}), ...(ek.headers || {}) } });
+}
 
 function ghEkliMi(r) {
-    return (D.profil.projeler || []).some(p => p.githubRepo === r.tamAd || p.link === r.url);
+    return (D.profil.projeler || []).some(p => p.githubRepo === r.tamAd || (p.link && p.link === r.url));
 }
 
 function ghAktarAc() {
-    const profilGh = githubKullaniciAdi(D.profil.sosyal && D.profil.sosyal.github);
-    if (!GH.kullanici && profilGh) $('gh-kullanici').value = profilGh;
+    GH.secili = new Set();
     ghAktarCiz();
     modalAc('modal-gh-aktar');
-    if ($('gh-kullanici').value && GH.durum === 'bos') ghDepolariGetir();
-    else setTimeout(() => $('gh-kullanici').focus(), 100);
+    if (ghOturum() && GH.durum !== 'tamam') ghDepolariGetir();
 }
 
-async function ghDepolariGetir(e) {
-    if (e) e.preventDefault();
-    const kullanici = $('gh-kullanici').value.trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').split('/')[0];
-    if (!/^[A-Za-z0-9-]{1,39}$/.test(kullanici)) { GH.durum = 'hata'; GH.mesaj = 'Geçerli bir GitHub kullanıcı adı yaz.'; return ghAktarCiz(); }
-    $('gh-kullanici').value = kullanici;
-    Object.assign(GH, { kullanici, durum: 'yukleniyor', repolar: [], secili: new Set(), mesaj: '' });
+// GitHub hesabını bağla: GitHub girişi yoksa hesaba eklenir (link), varsa yeniden doğrulanır.
+async function ghBaglan() {
+    if (location.protocol === 'file:') return toast('GitHub bağlamak için siteyi bir sunucu üzerinden açmalısın.', 'hata', 6000);
+    const k = auth.currentUser;
+    if (!k) return;
+    const saglayici = new firebase.auth.GithubAuthProvider();
+    saglayici.addScope('repo');          // gizli depoları okuyabilmek için
+    saglayici.addScope('read:user');
+    saglayici.setCustomParameters({ allow_signup: 'false' });
+    const btn = $('gh-baglan-btn');
+    if (btn) butonYukleniyor(btn, true, 'GitHub açılıyor...');
+    try {
+        const githubBagli = k.providerData.some(p => p.providerId === 'github.com');
+        const sonuc = githubBagli ? await k.reauthenticateWithPopup(saglayici) : await k.linkWithPopup(saglayici);
+        const token = sonuc.credential && sonuc.credential.accessToken;
+        if (!token) throw new Error('GitHub erişim izni alınamadı.');
+        const kim = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' } });
+        if (!kim.ok) throw new Error('GitHub hesabı doğrulanamadı.');
+        const u = await kim.json();
+        sessionStorage.setItem(GH_OTURUM, JSON.stringify({ uid: D.uid, token, login: u.login, avatar: u.avatar_url || '' }));
+        toast(`GitHub hesabın (@${u.login}) bağlandı.`, 'basari');
+        await ghDepolariGetir();
+    } catch (err) {
+        if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
+        const mesajlar = {
+            'auth/credential-already-in-use': 'Bu GitHub hesabı başka bir ArdLab hesabına bağlı.',
+            'auth/account-exists-with-different-credential': 'Bu GitHub hesabının e-postası başka bir ArdLab hesabında kullanılıyor.',
+            'auth/user-mismatch': 'Daha önce bağladığın GitHub hesabıyla giriş yapmalısın.',
+            'auth/popup-blocked': 'Tarayıcı açılır pencereyi engelledi. Bu site için açılır pencerelere izin ver.',
+            'auth/operation-not-allowed': 'GitHub girişi Firebase\'de açık değil (Authentication > Sign-in method > GitHub).'
+        };
+        toast(mesajlar[err.code] || ('GitHub bağlanamadı: ' + hataMetni(err)), 'hata', 7000);
+    } finally {
+        if (btn) butonYukleniyor(btn, false);
+        ghAktarCiz();
+    }
+}
+
+function ghBaglantiyiKes() {
+    sessionStorage.removeItem(GH_OTURUM);
+    Object.assign(GH, { durum: 'bos', repolar: [], secili: new Set(), mesaj: '' });
+    ghAktarCiz();
+    toast('GitHub bağlantısı bu oturumdan kaldırıldı.');
+}
+
+async function ghDepolariGetir() {
+    if (!ghOturum()) { GH.durum = 'bos'; return ghAktarCiz(); }
+    Object.assign(GH, { durum: 'yukleniyor', repolar: [], secili: new Set(), mesaj: '' });
     ghAktarCiz();
     try {
-        const yanit = await fetch(`https://api.github.com/users/${encodeURIComponent(kullanici)}/repos?sort=updated&per_page=100`, { headers: { Accept: 'application/vnd.github+json' } });
-        if (yanit.status === 404) throw new Error(`"${kullanici}" adında bir GitHub kullanıcısı bulunamadı.`);
-        if (yanit.status === 403 || yanit.status === 429) throw new Error('GitHub saatlik istek sınırı doldu. Biraz sonra tekrar dene.');
+        // affiliation=owner → sadece kendi depoların (gizliler dahil)
+        const yanit = await ghIstek('/user/repos?affiliation=owner&sort=updated&per_page=100');
+        if (yanit.status === 401) { sessionStorage.removeItem(GH_OTURUM); throw new Error('GitHub oturumunun süresi doldu. Tekrar bağla.'); }
+        if (yanit.status === 403 || yanit.status === 429) throw new Error('GitHub istek sınırı doldu. Biraz sonra tekrar dene.');
         if (!yanit.ok) throw new Error('GitHub yanıt vermedi (HTTP ' + yanit.status + ').');
         const veri = await yanit.json();
         GH.repolar = veri.map(r => ({
             ad: r.name, tamAd: r.full_name, aciklama: r.description || '', dil: r.language || '',
-            konular: r.topics || [], yildiz: r.stargazers_count || 0, fork: !!r.fork,
+            konular: r.topics || [], yildiz: r.stargazers_count || 0, fork: !!r.fork, gizli: !!r.private,
             url: r.html_url, site: r.homepage || '', varsayilanDal: r.default_branch || 'main',
             guncelleme: Date.parse(r.pushed_at || r.updated_at) || 0
         }));
@@ -1104,22 +1163,39 @@ async function ghDepolariGetir(e) {
 }
 
 function ghAktarCiz() {
+    const o = ghOturum();
+    // Üst kısım: bağlı değilse "Bağla" düğmesi, bağlıysa hesap bilgisi
+    yamala($('gh-hesap'), o
+        ? `<div class="gh-bagli">
+                ${o.avatar ? `<img src="${esc(o.avatar)}" alt="">` : '<i class="fa-brands fa-github"></i>'}
+                <div><b>@${esc(o.login)}</b><small>GitHub hesabın bağlı · gizli depolar dahil</small></div>
+                <button type="button" class="btn-metin" data-eylem="gh-yenile" title="Depoları yeniden getir"><i class="fa-solid fa-rotate"></i></button>
+                <button type="button" class="btn-metin tehlike" data-eylem="gh-kes">Bağlantıyı kes</button>
+           </div>`
+        : `<div class="gh-baglan-kutu">
+                <i class="fa-brands fa-github"></i>
+                <p>Depolarını görmek için GitHub hesabını bağla. Sadece <b>kendi</b> depoların listelenir, <b>gizli</b> depoların da dahil.</p>
+                <button type="button" class="btn-proje-kaydet" id="gh-baglan-btn" data-eylem="gh-baglan"><i class="fa-brands fa-github"></i> GitHub Hesabını Bağla</button>
+                <small>GitHub'ın izin ekranı açılır. Erişim anahtarı sadece bu sekmede tutulur, kaydedilmez.</small>
+           </div>`);
+
     const kutu = $('gh-liste');
     const forkGoster = $('gh-fork').checked;
     const liste = GH.repolar.filter(r => forkGoster || !r.fork);
-    $('gh-alt').hidden = GH.durum !== 'tamam' || !liste.length;
+    $('gh-alt').hidden = !o || GH.durum !== 'tamam' || !liste.length;
     const secilen = [...GH.secili].filter(t => liste.some(r => r.tamAd === t)).length;
     const btn = $('gh-aktar-btn');
     btn.disabled = !secilen || GH.aktariliyor;
     if (!GH.aktariliyor) btn.innerHTML = `<i class="fa-solid fa-file-import"></i> Seçilenleri Aktar${secilen ? ` (${secilen})` : ''}`;
 
-    if (GH.durum === 'bos') return yamala(kutu, '');
+    if (!o || GH.durum === 'bos') return yamala(kutu, '');
     if (GH.durum === 'yukleniyor') return yamala(kutu, '<div class="yukleniyor-kutu"><div class="spinner"></div></div>');
     if (GH.durum === 'hata') return yamala(kutu, `<div class="form-mesaj hata goster" style="display:block;">${esc(GH.mesaj)}</div>`);
-    if (!liste.length) return yamala(kutu, `<div class="bos-durum">${GH.repolar.length ? 'Sadece fork depolar var. Görmek için "Fork\'ları da göster"i işaretle.' : 'Bu hesapta herkese açık depo yok.'}</div>`);
+    if (!liste.length) return yamala(kutu, `<div class="bos-durum">${GH.repolar.length ? 'Sadece fork depolar var. Görmek için "Fork\'ları da göster"i işaretle.' : 'Bu hesapta depo yok.'}</div>`);
 
     const eklenebilir = liste.filter(r => !ghEkliMi(r));
-    const ust = `<div class="gh-ust"><span>${liste.length} depo · ${eklenebilir.length} tanesi eklenebilir</span>
+    const gizliSayi = liste.filter(r => r.gizli).length;
+    const ust = `<div class="gh-ust"><span>${liste.length} depo${gizliSayi ? ` (${gizliSayi} gizli)` : ''} · ${eklenebilir.length} tanesi eklenebilir</span>
         ${eklenebilir.length ? `<button type="button" class="btn-metin" data-eylem="gh-hepsi">${eklenebilir.every(r => GH.secili.has(r.tamAd)) ? 'Seçimi kaldır' : 'Hepsini seç'}</button>` : ''}</div>`;
     yamala(kutu, ust + liste.map(r => {
         const ekli = ghEkliMi(r);
@@ -1127,7 +1203,7 @@ function ghAktarCiz() {
         return `<label class="gh-repo${ekli ? ' ekli' : ''}${GH.secili.has(r.tamAd) ? ' secili' : ''}" data-anahtar="${esc(r.tamAd)}">
             <input type="checkbox" class="gh-kutu" value="${esc(r.tamAd)}" ${ekli ? 'disabled' : ''} ${GH.secili.has(r.tamAd) ? 'checked' : ''}>
             <div class="gh-bilgi">
-                <b>${esc(r.ad)}${r.fork ? ' <small class="gri">(fork)</small>' : ''}</b>
+                <b>${esc(r.ad)}${r.gizli ? ' <span class="gh-gizli"><i class="fa-solid fa-lock"></i> Gizli</span>' : ''}${r.fork ? ' <small class="gri">(fork)</small>' : ''}</b>
                 <p>${esc(r.aciklama || 'Açıklama yok.')}</p>
                 <div class="gh-meta">${etiketler.map(t => `<span class="proje-etiket">${esc(t)}</span>`).join('')}
                     <span><i class="fa-regular fa-star"></i> ${esc(r.yildiz)}</span>
@@ -1139,12 +1215,18 @@ function ghAktarCiz() {
     }).join(''));
 }
 
-// README'yi düz Markdown olarak çeker; göreli resim/link yollarını depoya göre tam adrese çevirir
+// README'yi düz Markdown olarak çeker; göreli resim/link yollarını depoya göre tam adrese çevirir.
+// Gizli depoda resimler herkese görünmeyeceği için çıkarılır, depo içi linkler düz yazıya çevrilir.
 async function ghReadme(r) {
     try {
-        const yanit = await fetch(`https://api.github.com/repos/${r.tamAd}/readme`, { headers: { Accept: 'application/vnd.github.raw' } });
+        const yanit = await ghIstek(`/repos/${r.tamAd}/readme`, { headers: { Accept: 'application/vnd.github.raw' } });
         if (!yanit.ok) return '';
         let md = (await yanit.text()).trim();
+        if (r.gizli) {
+            md = md.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/<img\b[^>]*>/gi, '')
+                   .replace(/\[([^\]]*)\]\((?!https?:|#|mailto:)[^)]*\)/g, '$1');
+            return md.trim();
+        }
         const ham = `https://raw.githubusercontent.com/${r.tamAd}/${r.varsayilanDal}/`;
         const sayfa = `https://github.com/${r.tamAd}/blob/${r.varsayilanDal}/`;
         md = md.replace(/(!?)\[([^\]]*)\]\((?!https?:|#|mailto:)\.?\/?([^)\s]+)\)/g, (_, resim, yazi, yol) => `${resim}[${yazi}](${resim ? ham : sayfa}${yol})`);
@@ -1155,6 +1237,7 @@ async function ghReadme(r) {
 }
 
 async function ghAktar() {
+    if (!ghOturum()) return toast('Önce GitHub hesabını bağla.', 'hata');
     const forkGoster = $('gh-fork').checked;
     const secilenler = GH.repolar.filter(r => GH.secili.has(r.tamAd) && (forkGoster || !r.fork) && !ghEkliMi(r));
     if (!secilenler.length || GH.aktariliyor) return;
@@ -1169,14 +1252,16 @@ async function ghAktar() {
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Aktarılıyor ${i + 1}/${secilenler.length}`;
             let aciklama = readmeKullan ? await ghReadme(r) : '';
             if (!aciklama) aciklama = r.aciklama || `${r.ad} GitHub deposu.`;
-            if (aciklama.length > 5000) aciklama = aciklama.slice(0, 4950).replace(/\s+\S*$/, '') + `\n\n… [Devamı GitHub'da](${r.url})`;
+            if (aciklama.length > 5000) aciklama = aciklama.slice(0, 4950).replace(/\s+\S*$/, '') + (r.gizli ? '\n\n…' : `\n\n… [Devamı GitHub'da](${r.url})`);
             const simdi = Date.now() + i;
             const etiketler = [...new Set([r.dil, ...r.konular].filter(Boolean))].slice(0, 6).join(', ').slice(0, 150);
             yeniler.push({
                 id: 'prj_' + simdi, zaman: r.guncelleme || simdi, tarih: new Date(r.guncelleme || simdi).toLocaleDateString('tr-TR'),
                 baslik: r.ad.slice(0, 80), aciklama, etiketler,
-                link: guvenliUrl(r.url), demoLink: r.site ? guvenliDemoLinki(/^https?:/i.test(r.site) ? r.site : 'https://' + r.site) : '',
-                githubRepo: r.tamAd
+                // Gizli deponun linki başkalarında "bulunamadı" verir, bu yüzden konmaz
+                link: r.gizli ? '' : guvenliUrl(r.url),
+                demoLink: r.site ? guvenliDemoLinki(/^https?:/i.test(r.site) ? r.site : 'https://' + r.site) : '',
+                githubRepo: r.tamAd, ...(r.gizli ? { gizliRepo: true } : {})
             });
         }
         await projeleriKaydet([...yeniler, ...(D.profil.projeler || [])]);
@@ -1195,6 +1280,9 @@ async function ghAktar() {
 const OZELLIK_EYLEMLERI = {
     'gh-aktar-ac': () => ghAktarAc(),
     'gh-aktar': () => ghAktar(),
+    'gh-baglan': () => ghBaglan(),
+    'gh-kes': () => ghBaglantiyiKes(),
+    'gh-yenile': () => ghDepolariGetir(),
     'gh-hepsi': () => {
         const forkGoster = $('gh-fork').checked;
         const eklenebilir = GH.repolar.filter(r => (forkGoster || !r.fork) && !ghEkliMi(r));
@@ -1258,7 +1346,6 @@ function ozellikleriBaslat() {
         });
     }
     $('iletisim-formu').addEventListener('submit', iletisimGonder);
-    $('gh-aktar-formu').addEventListener('submit', ghDepolariGetir);
     $('gh-fork').addEventListener('change', ghAktarCiz);
     $('gh-liste').addEventListener('change', (e) => {
         if (!e.target.classList.contains('gh-kutu')) return;

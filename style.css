@@ -1342,3 +1342,17 @@ a.bu-kart:hover { border-color: var(--ana-mavi); }
 .be-cip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; border: 1px solid var(--cizgi-rengi); font-size: 12px; font-weight: 600; color: var(--koyu-yazi); text-decoration: none; cursor: pointer; background: var(--kart-arkaplani); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.be-cip:hover { border-color: var(--ana-mavi); color: var(--ana-mavi); }
 .be-cip.pasif { opacity: .55; cursor: default; text-decoration: line-through; }
+
+/* GitHub hesabı bağlama */
+.gh-baglan-kutu { text-align: center; padding: 22px 18px; border: 1px dashed var(--cizgi-rengi); border-radius: 14px; background: var(--uygulama-arkaplan); margin-bottom: 6px; }
+.gh-baglan-kutu > i { font-size: 34px; color: var(--koyu-yazi); }
+.gh-baglan-kutu p { font-size: 14px; color: var(--gri-yazi); margin: 10px auto 14px; max-width: 420px; line-height: 1.5; }
+.gh-baglan-kutu small { display: block; margin-top: 10px; font-size: 12px; color: var(--gri-yazi); }
+.gh-bagli { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--cizgi-rengi); border-radius: 12px; margin-bottom: 12px; }
+.gh-bagli img, .gh-bagli > i { width: 36px; height: 36px; border-radius: 50%; font-size: 30px; flex-shrink: 0; }
+.gh-bagli div { flex: 1; min-width: 0; }
+.gh-bagli b { display: block; font-size: 14px; }
+.gh-bagli small { font-size: 12px; color: var(--gri-yazi); }
+.gh-bagli .tehlike { color: #dc2626; }
+.gh-gizli { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 9999px; padding: 1px 8px; margin-left: 4px; vertical-align: middle; }
+.gizli-repo-rozet { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--gri-yazi); }

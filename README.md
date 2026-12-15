@@ -6,7 +6,7 @@ Türkçe konuşan geliştiricilerin projelerini sergilediği, kod paylaştığı
 
 ## Özellikler
 - **Profil ve portfolyo**: yetenekler, projeler, canlı demo linkleri, aktivite haritası
-- **GitHub'dan içe aktar**: açık depoları tek tıkla proje olarak ekleme (README, dil, konular)
+- **GitHub hesabı bağlama**: kendi depolarını (gizliler dahil) tek tıkla proje olarak ekleme (README, dil, konular)
 - **Kod paylaşımı**: Markdown ve renkli kod blokları, beğeni ve yorum
 - **Soru-Cevap**: oylama, en iyi cevabı seçme, çözülmemiş sorular
 - **Ekip Bul**: rol bazlı ilan, başvuru (GitHub / proje ekleme), kabul, red, ekipten çıkarma
