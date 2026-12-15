@@ -1,0 +1,14 @@
+# Logo / tasarım taslakları (depoya dahil değil)
+tasarim-onerileri/
+
+# Firebase CLI geçici dosyaları
+.firebase/
+firebase-debug.log
+firestore-debug.log
+*.log
+
+# Editör / sistem
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db

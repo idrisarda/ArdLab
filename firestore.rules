@@ -1,0 +1,243 @@
+rules_version = '2';
+
+// ArdLab Firestore Güvenlik Kuralları
+// Firebase Console > Firestore Database > Rules sekmesine bu dosyanın içeriğini yapıştırıp "Publish" de.
+// (Ücretsiz Spark planında çalışır.)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Yardımcı fonksiyonlar ----------
+    function girisli() {
+      return request.auth != null;
+    }
+    // E-postası doğrulanmış mı? (Google/GitHub zaten doğrulanmış sayılır). Doğrulama ZORUNLU DEĞİL;
+    // sadece profildeki "Doğrulanmış" rozetini hak edip etmediğini kontrol etmek için kullanılır.
+    function dogrulanmis() {
+      return request.auth.token.email_verified == true
+          || request.auth.token.firebase.sign_in_provider != 'password';
+    }
+    function yonetici() {
+      return girisli() && exists(/databases/$(database)/documents/yoneticiler/$(request.auth.uid));
+    }
+    function engelli() {
+      return exists(/databases/$(database)/documents/engelliler/$(request.auth.uid));
+    }
+    // İçerik oluşturabilen / değiştirebilen kullanıcı: giriş yapmış ve engelli değil
+    function aktif() {
+      return girisli() && !engelli();
+    }
+    // "epostaDogrulandi: true" sadece e-postası gerçekten doğrulanmış kişi tarafından yazılabilir
+    function rozetDurustMu() {
+      return !('epostaDogrulandi' in request.resource.data)
+          || request.resource.data.epostaDogrulandi != true
+          || dogrulanmis();
+    }
+    function sadeceDegisen(alanlar) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(alanlar);
+    }
+
+    // ---------- KULLANICI PROFİLLERİ ----------
+    match /kullanicilar/{uid} {
+      allow read: if girisli();
+      allow create, update: if aktif() && request.auth.uid == uid && rozetDurustMu();
+      allow delete: if girisli() && request.auth.uid == uid;          // hesap silme
+      allow update: if yonetici() && sadeceDegisen(['projeler']);     // yönetici kurala aykırı projeyi kaldırabilir
+    }
+
+    // ---------- PROJE GÖRSELLERİ (doküman adı: <uid>__<projeId>) ----------
+    match /gorseller/{gorselId} {
+      allow read: if girisli();
+      allow create, update: if aktif()
+        && gorselId.matches(request.auth.uid + '__.+')
+        && request.resource.data.sahipUid == request.auth.uid
+        && request.resource.data.veri is string
+        && request.resource.data.veri.size() < 1000000;
+      allow delete: if girisli() && (gorselId.matches(request.auth.uid + '__.+') || yonetici());
+    }
+
+    // ---------- BEĞENİLER (doküman adı: <projeAnahtar>__<uid>) ----------
+    match /begeniler/{begeniId} {
+      allow read: if girisli();
+      allow create: if aktif()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.projeAnahtar is string
+        && request.resource.data.sahipUid is string
+        && begeniId == request.resource.data.projeAnahtar + '__' + request.auth.uid;
+      allow delete: if girisli()
+        && (resource.data.uid == request.auth.uid || resource.data.sahipUid == request.auth.uid || yonetici());
+    }
+
+    // ---------- YORUMLAR ----------
+    match /yorumlar/{yorumId} {
+      allow read: if girisli();
+      allow create: if aktif()
+        && request.resource.data.yazarUid == request.auth.uid
+        && request.resource.data.metin is string
+        && request.resource.data.metin.size() > 0
+        && request.resource.data.metin.size() <= 1000;
+      allow delete: if girisli()
+        && (resource.data.yazarUid == request.auth.uid || resource.data.sahipUid == request.auth.uid || yonetici());
+    }
+
+    // ---------- GÖNDERİLER (Ana Sayfa akışı, giriş yapan herkes görür) ----------
+    match /gonderiler/{gonderiId} {
+      allow read: if girisli();
+      allow create: if aktif()
+        && request.resource.data.yazarUid == request.auth.uid
+        && request.resource.data.metin is string
+        && request.resource.data.metin.size() <= 2000
+        && (request.resource.data.metin.size() > 0 || request.resource.data.gorselVar == true)
+        && request.resource.data.etiketler is list && request.resource.data.etiketler.size() <= 10
+        && request.resource.data.bahsedilenler is list && request.resource.data.bahsedilenler.size() <= 10;
+      allow delete: if girisli() && (resource.data.yazarUid == request.auth.uid || yonetici());
+    }
+
+    // ---------- MESAJLAR (sadece iki taraf okuyabilir) ----------
+    match /mesajlar/{mesajId} {
+      allow read: if girisli() && request.auth.uid in resource.data.katilimcilar;
+      allow create: if aktif()
+        && request.resource.data.gonderen == request.auth.uid
+        && request.resource.data.katilimcilar.size() == 2
+        && request.auth.uid in request.resource.data.katilimcilar
+        && request.resource.data.alici in request.resource.data.katilimcilar
+        && request.resource.data.alici != request.auth.uid
+        && request.resource.data.metin is string
+        && request.resource.data.metin.size() > 0
+        && request.resource.data.metin.size() <= 1000;
+      allow update: if girisli() && resource.data.alici == request.auth.uid && sadeceDegisen(['okundu']);
+      allow delete: if girisli() && request.auth.uid in resource.data.katilimcilar;   // hesap silme
+    }
+
+    // ---------- BİLDİRİMLER ----------
+    match /bildirimler/{bildirimId} {
+      allow read, delete: if girisli() && resource.data.alici == request.auth.uid;
+      allow update: if girisli() && resource.data.alici == request.auth.uid && sadeceDegisen(['okundu']);
+      allow create: if aktif()
+        && request.resource.data.gonderen == request.auth.uid
+        && request.resource.data.alici != request.auth.uid
+        && (request.resource.data.tip in ['takip', 'begeni', 'yorum', 'bahsetme', 'basvuru', 'basvuru-sonuc', 'cevap', 'cevap-kabul']
+            || (request.resource.data.tip == 'kaldirildi' && yonetici()));
+    }
+
+    // ---------- ŞİKAYETLER (doküman adı: <tip>__<hedefId>__<uid>, aynı içerik bir kez şikayet edilir) ----------
+    match /sikayetler/{sikayetId} {
+      allow create: if aktif()
+        && request.resource.data.gonderen == request.auth.uid
+        && request.resource.data.durum == 'acik'
+        && request.resource.data.hedefTip in ['proje', 'gonderi', 'yorum', 'kullanici', 'ilan', 'soru', 'cevap']
+        && sikayetId == request.resource.data.hedefTip + '__' + request.resource.data.hedefId + '__' + request.auth.uid
+        && request.resource.data.sebep is string
+        && request.resource.data.aciklama.size() <= 500;
+      allow read, update, delete: if yonetici();
+    }
+
+    // ---------- EKİP BUL: İLANLAR ----------
+    match /ilanlar/{ilanId} {
+      allow read: if girisli();
+      allow create: if aktif()
+        && request.resource.data.sahipUid == request.auth.uid
+        && request.resource.data.baslik is string
+        && request.resource.data.baslik.size() > 0 && request.resource.data.baslik.size() <= 120
+        && request.resource.data.aciklama.size() <= 1500
+        && request.resource.data.roller is list
+        && request.resource.data.roller.size() > 0 && request.resource.data.roller.size() <= 6;
+      // Sadece ilan sahibi değiştirebilir (rolleri doldurma, kapatma); sahibi değiştirilemez
+      allow update: if aktif()
+        && resource.data.sahipUid == request.auth.uid
+        && request.resource.data.sahipUid == request.auth.uid
+        && request.resource.data.roller.size() <= 6;
+      allow delete: if girisli() && (resource.data.sahipUid == request.auth.uid || yonetici());
+    }
+
+    // ---------- EKİP BUL: BAŞVURULAR (doküman adı: <ilanId>__<uid>, bir ilana bir kez başvurulur) ----------
+    match /basvurular/{basvuruId} {
+      allow read: if girisli()
+        && (resource.data.basvuranUid == request.auth.uid || resource.data.ilanSahibi == request.auth.uid);
+      allow create: if aktif()
+        && request.resource.data.basvuranUid == request.auth.uid
+        && request.resource.data.ilanSahibi != request.auth.uid
+        && basvuruId == request.resource.data.ilanId + '__' + request.auth.uid
+        && request.resource.data.durum == 'bekliyor'
+        && request.resource.data.mesaj.size() <= 500
+        && request.resource.data.get('githubLink', '').size() <= 200
+        && request.resource.data.get('ekLink', '').size() <= 300
+        && request.resource.data.get('projeler', []).size() <= 3
+        && get(/databases/$(database)/documents/ilanlar/$(request.resource.data.ilanId)).data.sahipUid == request.resource.data.ilanSahibi;
+      // İlan sahibi sadece durumu değiştirebilir (kabul / red / kabul edilmiş kişiyi ekipten çıkarma)
+      allow update: if girisli()
+        && resource.data.ilanSahibi == request.auth.uid
+        && sadeceDegisen(['durum'])
+        && (request.resource.data.durum in ['kabul', 'red']
+            || (request.resource.data.durum == 'cikarildi' && resource.data.durum == 'kabul'));
+      allow delete: if girisli()
+        && (resource.data.basvuranUid == request.auth.uid || resource.data.ilanSahibi == request.auth.uid);
+    }
+
+    // ---------- SORU-CEVAP: SORULAR ----------
+    match /sorular/{soruId} {
+      allow read: if girisli();
+      allow create: if aktif()
+        && request.resource.data.yazarUid == request.auth.uid
+        && request.resource.data.baslik is string
+        && request.resource.data.baslik.size() >= 10 && request.resource.data.baslik.size() <= 150
+        && request.resource.data.metin.size() <= 5000
+        && request.resource.data.etiketler is list && request.resource.data.etiketler.size() <= 5;
+      // Soru sahibi sadece "en iyi cevap" seçimini değiştirebilir
+      allow update: if aktif() && resource.data.yazarUid == request.auth.uid && sadeceDegisen(['kabulCevapId']);
+      allow delete: if girisli() && (resource.data.yazarUid == request.auth.uid || yonetici());
+    }
+
+    // ---------- SORU-CEVAP: CEVAPLAR ----------
+    match /cevaplar/{cevapId} {
+      allow read: if girisli();
+      allow create: if aktif()
+        && request.resource.data.yazarUid == request.auth.uid
+        && request.resource.data.metin is string
+        && request.resource.data.metin.size() > 0 && request.resource.data.metin.size() <= 5000
+        && get(/databases/$(database)/documents/sorular/$(request.resource.data.soruId)).data.yazarUid == request.resource.data.soruSahibi;
+      allow delete: if girisli()
+        && (resource.data.yazarUid == request.auth.uid || resource.data.soruSahibi == request.auth.uid || yonetici());
+    }
+
+    // ---------- SORU-CEVAP: OYLAR (doküman adı: <hedef>__<uid>, kişi başı tek oy) ----------
+    match /oylar/{oyId} {
+      allow read: if girisli();
+      allow create, update: if aktif()
+        && request.resource.data.uid == request.auth.uid
+        && oyId == request.resource.data.hedef + '__' + request.auth.uid
+        && request.resource.data.deger in [1, -1]
+        && request.resource.data.hedefSahip != request.auth.uid;
+      allow delete: if girisli()
+        && (resource.data.uid == request.auth.uid || resource.data.hedefSahip == request.auth.uid || yonetici());
+    }
+
+    // ---------- İLETİŞİM FORMU (giriş yapmadan da gönderilebilir, sadece yöneticiler okur) ----------
+    match /iletisim/{mesajId} {
+      allow create: if request.resource.data.keys().hasOnly(['ad', 'eposta', 'konu', 'mesaj', 'uid', 'zaman', 'durum'])
+        && request.resource.data.ad is string && request.resource.data.ad.size() >= 2 && request.resource.data.ad.size() <= 80
+        && request.resource.data.eposta is string && request.resource.data.eposta.size() <= 120
+        && request.resource.data.eposta.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+        && request.resource.data.konu in ['Öneri', 'Hata bildirimi', 'Soru', 'Hesap / Veri talebi', 'İşbirliği', 'Diğer']
+        && request.resource.data.mesaj is string && request.resource.data.mesaj.size() >= 10 && request.resource.data.mesaj.size() <= 2000
+        && request.resource.data.zaman is int
+        && request.resource.data.durum == 'yeni'
+        && ((request.auth == null && request.resource.data.uid == '')
+            || (request.auth != null && request.resource.data.uid == request.auth.uid && !engelli()));
+      allow read, delete: if yonetici();
+      allow update: if yonetici() && sadeceDegisen(['durum']) && request.resource.data.durum in ['yeni', 'okundu'];
+    }
+
+    // ---------- ENGELLİ KULLANICILAR ----------
+    match /engelliler/{uid} {
+      allow read: if girisli() && (request.auth.uid == uid || yonetici());
+      allow write: if yonetici() && uid != request.auth.uid;
+    }
+
+    // ---------- YÖNETİCİLER (sadece Firebase konsolundan eklenir) ----------
+    match /yoneticiler/{uid} {
+      allow read: if girisli() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}

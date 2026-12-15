@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArdLab - Geliştirici Ağı</title>
+    <meta name="description" content="ArdLab: Geliştiricilerin yeteneklerini sergilediği, projelerini paylaştığı açık kaynak geliştirici ağı.">
+    <meta name="author" content="İdris Arda Kılınç">
+    <meta name="theme-color" content="#2563eb">
+
+    <!-- Sekme simgesi -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="paylasim.png">
+
+    <!-- Paylaşım önizlemesi (WhatsApp, LinkedIn, X, Discord...). Görsel adresi site yayına alınınca çalışır. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ArdLab">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:title" content="ArdLab - Geliştiriciler için her şey tek yerde">
+    <meta property="og:description" content="Portfolyo, kod paylaşımı, soru-cevap, ekip kurma ve mesajlaşma. Hepsi birbirine bağlı, hepsi Türkçe ve ücretsiz.">
+    <meta property="og:url" content="https://ardlab.web.app/">
+    <meta property="og:image" content="https://ardlab.web.app/paylasim.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ArdLab - Geliştiriciler için her şey tek yerde">
+    <meta name="twitter:description" content="Portfolyo, kod paylaşımı, soru-cevap, ekip kurma ve mesajlaşma. Hepsi Türkçe ve ücretsiz.">
+    <meta name="twitter:image" content="https://ardlab.web.app/paylasim.png">
+
+    <!-- Tema (açık/koyu) sayfa açılırken yanıp sönmesin diye en başta uygulanır -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('ardlab_tema');
+                if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'koyu' : 'acik';
+                document.documentElement.setAttribute('data-tema', t);
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Dış sunuculara önceden bağlan (daha hızlı açılış) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://firestore.googleapis.com">
+
+    <!-- Site Stilleri (önce kendi stilimiz yüklenir) -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts ve FontAwesome sayfayı bekletmeden arka planda yüklenir -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    </noscript>
+
+    <!-- Firebase ve uygulama kodu: sayfa çizimini engellemeden indirilir -->
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+    <!-- Kod renklendirme (highlight.js), Markdown (marked) ve güvenlik (DOMPurify) -->
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" onload="this.onload=null;this.rel='stylesheet'">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <script defer src="ozellikler.js"></script>
+    <script defer src="app.js"></script>
+</head>
+<body>
+
+    <!-- YÜKLENİYOR EKRANI -->
+    <div id="yukleme-ekrani">
+        <div class="logo-kucuk-kutu buyuk"><i class="fa-solid fa-code"></i></div>
+        <div class="spinner"></div>
+        <span>ArdLab yükleniyor...</span>
+    </div>
+
+    <!-- BİLDİRİM BALONCUKLARI (TOAST) -->
+    <div id="toast-kutusu" aria-live="polite"></div>
+
+    <!-- =========================================================
+         1. İLK AÇILIŞ EKRANI
+         ========================================================= -->
+    <div id="giris-sayfasi-kapsayici" class="ekran tanitim">
+        <div class="tn-isik" id="tn-isik" aria-hidden="true"></div>
+        <!-- Üst menü -->
+        <nav class="tn-nav"><div class="tn-kap">
+            <a class="tn-logo" data-eylem="tanitim-git" data-hedef="tn-ust"><span>&lt;/&gt;</span> ArdLab</a>
+            <div class="tn-linkler">
+                <a data-eylem="tanitim-git" data-hedef="tn-ozellikler">Özellikler</a>
+                <a data-eylem="tanitim-git" data-hedef="tn-nasil">Nasıl Çalışır?</a>
+                <a data-eylem="tanitim-git" data-hedef="tn-sss">SSS</a>
+            </div>
+            <div class="tn-sag">
+                <button class="tema-btn" data-eylem="tema-degistir" title="Açık / Koyu tema"><i class="fa-solid fa-moon"></i></button>
+                <button class="tn-btn tn-btn-hayalet" data-eylem="modal-ac" data-modal="modal-giris">Giriş Yap</button>
+                <button class="tn-btn tn-btn-ana tn-btn-kucuk" data-eylem="modal-ac" data-modal="modal-kayit">Ücretsiz Katıl</button>
+            </div>
+        </div></nav>
+
+        <!-- Karşılama -->
+        <header class="tn-hero" id="tn-ust">
+            <div class="tn-leke tn-l1"></div><div class="tn-leke tn-l2"></div><div class="tn-leke tn-l3"></div>
+            <div class="tn-hero-ic">
+                <span class="tn-ust-rozet"><i class="fa-solid fa-wand-magic-sparkles" style="color:#7c3aed"></i> Tamamen ücretsiz · Açık kaynak</span>
+                <h1>Geliştiriciler için<br><span class="tn-grad">her şey tek yerde.</span></h1>
+                <p>Portfolyo, kod paylaşımı, soru-cevap, ekip kurma ve mesajlaşma. Hepsi birbirine bağlı, hepsi Türkçe.</p>
+                <div class="tn-butonlar">
+                    <button class="tn-btn tn-btn-ana" data-eylem="modal-ac" data-modal="modal-kayit"><i class="fa-solid fa-rocket"></i> Ücretsiz Katıl</button>
+                    <button class="tn-btn tn-btn-cizgi" data-eylem="google-giris"><i class="fa-brands fa-google" style="color:#DB4437"></i> Google ile devam et</button>
+                    <button class="tn-btn tn-btn-cizgi" data-eylem="github-giris"><i class="fa-brands fa-github"></i> GitHub</button>
+                </div>
+                <p class="tn-not">Zaten hesabın var mı? <a data-eylem="modal-ac" data-modal="modal-giris">Giriş yap</a> · Kaydolarak <a data-eylem="modal-ac" data-modal="modal-sartlar">Kullanım Şartları</a>'nı kabul etmiş olursun.</p>
+            </div>
+            <div class="tn-ekran-kap" aria-hidden="true"><div class="tn-ekran" id="tn-ekran">
+                <div class="tn-ekran-ust"><i></i><i></i><i></i><span><i class="fa-solid fa-lock"></i> ardlab · Ana Sayfa</span></div>
+                <div class="tn-ekran-govde">
+                    <div class="tn-kart">
+                    <div class="tn-kart-ust"><span class="tn-av" style="background:#0f172a;width:44px;height:44px;font-size:18px"><i class="fa-solid fa-mobile-screen"></i></span><div><b>Mobil Geliştirici <i class="fa-solid fa-circle-check tn-tik"></i></b><small>Üniversite Öğrencisi</small></div></div>
+                    <div class="tn-rozetler"><span style="color:#2563eb;border-color:#2563eb"><i class="fa-solid fa-rocket"></i> İlk Proje</span><span style="color:#ca8a04;border-color:#ca8a04"><i class="fa-solid fa-crown"></i> Uzman</span></div>
+                    <div class="tn-yetenek"><i class="fa-solid fa-mobile-screen" style="color:#54C5F8"></i> Flutter<div class="tn-cubuk"><i style="width:90%;background:#54C5F8"></i></div>9/10</div>
+                    <div class="tn-yetenek"><i class="fa-brands fa-python" style="color:#3776AB"></i> Python<div class="tn-cubuk"><i style="width:70%;background:#3776AB"></i></div>7/10</div>
+                </div>
+                    <div class="tn-kart">
+                    <div class="tn-kart-ust"><span class="tn-av" style="background:#2563eb;width:34px;height:34px;font-size:14px"><i class="fa-solid fa-mobile-screen"></i></span><div><b>Mobil Geliştirici <i class="fa-solid fa-circle-check tn-tik"></i></b><small>Flutter · az önce</small></div></div>
+                    <p class="tn-kart-metin">Bildirimi böyle kurdum 👇 <span class="tn-h">#flutter</span></p>
+                    <div class="tn-kod"><div class="tn-kod-ust"><span><i class="fa-solid fa-code" style="color:#54C5F8"></i> DART</span><span><i class="fa-regular fa-copy"></i> Kopyala</span></div>
+<pre><span class="tn-k-a">final</span> zaman = tz.<span class="tn-k-f">TZDateTime</span>.now(tz.local);
+<span class="tn-k-a">await</span> bildirim.<span class="tn-k-f">zonedSchedule</span>(
+  <span class="tn-k-n">0</span>, <span class="tn-k-s">'İlaç Saati'</span>, <span class="tn-k-s">'Vakit geldi 💊'</span>,
+  zaman, ayrintilar);</pre></div>
+                    <div class="tn-kart-alt"><span class="tn-kirmizi"><i class="fa-solid fa-heart"></i> 24</span><span><i class="fa-regular fa-comment"></i> 6</span><span><i class="fa-regular fa-bookmark"></i></span></div>
+                </div>
+                    <div class="tn-kart">
+                    <div class="tn-kart-ust"><span class="tn-av" style="background:#16a34a;width:34px;height:34px;font-size:14px"><i class="fa-solid fa-users"></i></span><div><b>Takım Lideri</b><small>🏆 Hackathon · 3 gün kaldı</small></div></div>
+                    <p class="tn-kart-metin" style="font-weight:800;">Hackathon için Python + React ekibi kuruyorum</p>
+                    <div class="tn-rol dolu"><span>🐍 Backend</span><span>✓ 2/2</span></div><div class="tn-rol"><span>⚛️ Frontend</span><span>0/1</span></div>
+                </div>
+                </div>
+            </div></div>
+        </header>
+
+        <!-- Özellikler (bento) -->
+        <section class="tn-bolum" id="tn-ozellikler"><div class="tn-leke tn-l7"></div><div class="tn-leke tn-l8"></div><div class="tn-kap tn-orta">
+            <span class="tn-etiket tn-belir"><i class="fa-solid fa-cubes"></i> Özellikler</span>
+            <h2 class="tn-baslik tn-belir">Küçük ama güçlü parçalar</h2>
+            <p class="tn-alt-baslik tn-belir">Bir geliştiricinin ihtiyacı olan her şey, birbirine bağlı şekilde tek bir yerde.</p>
+            <div class="tn-bento">
+                <div class="tn-b tn-b-genis tn-b-uzun tn-belir"><h3><i class="fa-solid fa-code" style="color:#7c3aed"></i> Kod Paylaşımı</h3><p>Renkli kod blokları, satır numaraları, tek tıkla kopyala. Yorumlarda kodu tartış.</p><div class="tn-kart">
+                    <div class="tn-kart-ust"><span class="tn-av" style="background:#2563eb;width:34px;height:34px;font-size:14px"><i class="fa-solid fa-mobile-screen"></i></span><div><b>Mobil Geliştirici <i class="fa-solid fa-circle-check tn-tik"></i></b><small>Flutter · az önce</small></div></div>
+                    <p class="tn-kart-metin">Bildirimi böyle kurdum 👇 <span class="tn-h">#flutter</span></p>
+                    <div class="tn-kod"><div class="tn-kod-ust"><span><i class="fa-solid fa-code" style="color:#54C5F8"></i> DART</span><span><i class="fa-regular fa-copy"></i> Kopyala</span></div>
+<pre><span class="tn-k-a">final</span> zaman = tz.<span class="tn-k-f">TZDateTime</span>.now(tz.local);
+<span class="tn-k-a">await</span> bildirim.<span class="tn-k-f">zonedSchedule</span>(
+  <span class="tn-k-n">0</span>, <span class="tn-k-s">'İlaç Saati'</span>, <span class="tn-k-s">'Vakit geldi 💊'</span>,
+  zaman, ayrintilar);</pre></div>
+                    <div class="tn-kart-alt"><span class="tn-kirmizi"><i class="fa-solid fa-heart"></i> 24</span><span><i class="fa-regular fa-comment"></i> 6</span><span><i class="fa-regular fa-bookmark"></i></span></div>
+                </div></div>
+                <div class="tn-b tn-b-koyu tn-belir"><span class="tn-buyuk-ikon">👥</span><h3>Ekip Bul</h3><p>İlan ver, rolleri belirle, ekibin dakikalar içinde kurulsun.</p></div>
+                <div class="tn-b tn-b-renk tn-belir"><span class="tn-buyuk-ikon"><i class="fa-solid fa-play"></i></span><h3>Canlı Demo</h3><p>Projeler sayfanın içinde çalışır, indirmeden dene.</p></div>
+                <div class="tn-b tn-b-genis tn-belir"><h3><i class="fa-solid fa-calendar-days" style="color:var(--koyu-mavi)"></i> Aktivite Haritası</h3><p>Her katkın takvimine işlenir; serini koru, rozet topla.</p><div class="tn-tasan"><div class="tn-kart">
+                    <b style="font-size:14px;"><i class="fa-solid fa-calendar-days" style="color:var(--koyu-mavi)"></i> Aktivite</b>
+                    <div class="tn-isi-istat"><span><b>186</b>katkı</span><span><b>🔥 12 gün</b>en uzun seri</span></div>
+                    <div class="tn-isi" id="tn-isi"></div>
+                </div></div></div>
+                <div class="tn-b tn-b-genis tn-belir"><h3><i class="fa-solid fa-circle-question" style="color:#dc2626"></i> Soru-Cevap</h3><p>Takıldığın yeri sor; en faydalı cevap oylarla en üste çıkar.</p><div class="tn-tasan"><div class="tn-kart">
+                    <div class="tn-soru"><div class="tn-oy"><i class="fa-solid fa-caret-up"></i><b>12</b><i class="fa-solid fa-caret-down"></i></div>
+                        <div><b>Flutter'da bildirim uygulama kapalıyken neden gelmiyor?</b><div class="tn-etiketler"><span>#flutter</span><span>#android</span></div></div></div>
+                    <div class="tn-cevap"><span class="tn-kabul"><i class="fa-solid fa-check"></i> Kabul edilen cevap</span><div><b>exactAllowWhileIdle</b> modunu kullan 👍</div></div>
+                </div></div></div>
+                <div class="tn-b tn-b-genis tn-belir"><h3><i class="fa-solid fa-comments" style="color:#0891b2"></i> Mesajlaşma ve Takip</h3><p>Geliştiricileri takip et, birebir sohbet et, bildirimlerle hiçbir şeyi kaçırma.</p><div class="tn-tasan"><div class="tn-kart">
+                    <div class="tn-kart-ust"><span class="tn-av" style="background:#db2777;width:34px;height:34px;font-size:14px"><i class="fa-solid fa-palette"></i></span><div><b>UI Tasarımcısı</b><small style="color:#16a34a">● çevrimiçi</small></div></div>
+                    <div class="tn-balon gelen">Projen çok güzel! Tasarımda yardım edebilirim 🎨</div>
+                    <div class="tn-balon giden">Harika olur, ekibe katılır mısın? 🙌</div>
+                </div></div></div>
+            </div>
+        </div></section>
+
+        <!-- Nasıl çalışır -->
+        <section class="tn-bolum tn-bolum-beyaz" id="tn-nasil"><div class="tn-leke tn-l9"></div><div class="tn-kap tn-orta">
+            <span class="tn-etiket tn-belir"><i class="fa-solid fa-route"></i> Nasıl Çalışır?</span>
+            <h2 class="tn-baslik tn-belir">3 adımda başla</h2>
+            <div class="tn-adimlar">
+                <div class="tn-adim tn-belir"><div class="tn-adim-no">1</div><h3>Ücretsiz hesap aç</h3><p>E-posta, Google veya GitHub ile saniyeler içinde katıl.</p></div>
+                <div class="tn-adim tn-belir"><div class="tn-adim-no">2</div><h3>Profilini oluştur</h3><p>Yeteneklerini ekle, ilk projeni paylaş, kendini tanıt.</p></div>
+                <div class="tn-adim tn-belir"><div class="tn-adim-no">3</div><h3>Topluluğa katıl</h3><p>Takip et, soru sor, ekiplere başvur ve birlikte üret.</p></div>
+            </div>
+        </div></section>
+
+        <!-- Sık sorulan sorular -->
+        <section class="tn-bolum" id="tn-sss"><div class="tn-leke tn-l10"></div><div class="tn-leke tn-l11"></div><div class="tn-kap tn-orta">
+            <span class="tn-etiket tn-belir"><i class="fa-solid fa-circle-info"></i> SSS</span>
+            <h2 class="tn-baslik tn-belir">Merak edilenler</h2>
+            <div class="tn-sss">
+                <details class="tn-belir"><summary>ArdLab gerçekten ücretsiz mi? <i class="fa-solid fa-plus"></i></summary><p>Evet. Tüm özellikler herkes için ücretsiz; reklam ya da ücretli üyelik yok.</p></details>
+                <details class="tn-belir"><summary>Kimler katılabilir? <i class="fa-solid fa-plus"></i></summary><p>Lise ve üniversite öğrencileri, yeni başlayanlar ve deneyimli geliştiriciler. Kod yazan herkes.</p></details>
+                <details class="tn-belir"><summary>Projelerimi nasıl paylaşırım? <i class="fa-solid fa-plus"></i></summary><p>Proje ekle, Markdown ile açıklama yaz, ekran görüntüsü ve canlı demo linki ekle. GitHub repolarını profilinden tek tıkla projelerine aktarabilirsin.</p></details>
+                <details class="tn-belir"><summary>Bilgilerimi kimler görür? <i class="fa-solid fa-plus"></i></summary><p>Profilin ve paylaşımların sadece giriş yapmış üyelere görünür. Giriş e-postan kimseye gösterilmez; mesajların sadece sen ve karşı taraf arasındadır.</p></details>
+                <details class="tn-belir"><summary>Hesabımı silebilir miyim? <i class="fa-solid fa-plus"></i></summary><p>Evet. Profil menüsünden "Hesabımı Sil" ile hesabını tüm verilerinle birlikte kalıcı olarak silebilirsin.</p></details>
+            </div>
+        </div></section>
+
+        <!-- Son çağrı -->
+        <section class="tn-katil">
+            <div class="tn-leke tn-l4"></div><div class="tn-leke tn-l5"></div><div class="tn-leke tn-l6"></div>
+            <h2 class="tn-belir">Kod yazan herkes<br><span class="tn-grad">burada buluşuyor.</span></h2>
+            <p class="tn-belir">Sen de aramıza katıl, ilk projeni bugün paylaş.</p>
+            <div class="tn-butonlar tn-belir">
+                <button class="tn-btn tn-btn-ana" data-eylem="modal-ac" data-modal="modal-kayit"><i class="fa-solid fa-rocket"></i> Ücretsiz Katıl</button>
+                <button class="tn-btn tn-btn-cizgi" data-eylem="modal-ac" data-modal="modal-giris">Giriş Yap</button>
+            </div>
+        </section>
+
+        <footer class="uyg-alt-bilgi tn-alt">
+            <div class="tn-kap ince-alt">
+                <span class="ince-logo"><i class="fa-solid fa-code"></i> © 2026 ArdLab</span>
+                <nav class="ince-linkler">
+                <a data-eylem="modal-ac" data-modal="modal-hakkinda">Hakkında</a>
+                <a data-eylem="modal-ac" data-modal="modal-sartlar">Kullanım Şartları ve Gizlilik</a>
+                <a data-eylem="iletisim-ac">Bize Ulaşın</a>
+                <a href="https://github.com/idrisarda" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a>
+                </nav>
+            </div>
+        </footer>
+    </div>
+
+
+    <!-- =========================================================
+         2. AÇILIR PENCERELER (MODALS)
+         ========================================================= -->
+
+    <!-- KAYIT -->
+    <div id="modal-kayit" class="modal-arkaplan">
+        <div class="modal-kutu">
+            <div class="modal-ust"><h3>Kayıt Ol</h3><button class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="form-mesaj hata" id="kayit-hata"></div>
+            <form id="kayit-formu">
+                <div class="form-grubu"><label for="kayit-email">E-posta</label><input type="email" id="kayit-email" class="form-girdi" autocomplete="email" required></div>
+                <div class="form-grubu"><label for="kayit-sifre">Şifre (en az 6 karakter)</label><input type="password" id="kayit-sifre" class="form-girdi" autocomplete="new-password" required minlength="6"></div>
+                <div class="form-grubu"><label for="kayit-sifre2">Şifre (tekrar)</label><input type="password" id="kayit-sifre2" class="form-girdi" autocomplete="new-password" required minlength="6"></div>
+                <label class="beni-hatirla"><input type="checkbox" id="kayit-sartlar" required> <span><a data-eylem="modal-ac" data-modal="modal-sartlar">Kullanım Şartları</a>'nı okudum, kabul ediyorum.</span></label>
+                <button type="submit" class="form-btn">Kayıt Ol</button>
+            </form>
+            <div class="form-alt-link"><span data-eylem="modal-degistir" data-modal="modal-giris">Zaten hesabınız var mı? Giriş Yap</span></div>
+        </div>
+    </div>
+
+    <!-- GİRİŞ -->
+    <div id="modal-giris" class="modal-arkaplan">
+        <div class="modal-kutu">
+            <div class="modal-ust"><h3>Giriş Yap</h3><button class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="form-mesaj hata" id="giris-hata"></div>
+            <form id="giris-formu">
+                <div class="form-grubu"><label for="giris-email">E-posta</label><input type="email" id="giris-email" class="form-girdi" autocomplete="email" required></div>
+                <div class="form-grubu"><label for="giris-sifre">Şifre</label><input type="password" id="giris-sifre" class="form-girdi" autocomplete="current-password" required></div>
+                <div class="giris-satiri">
+                    <label class="beni-hatirla" for="beni-hatirla"><input type="checkbox" id="beni-hatirla" checked> Beni Hatırla</label>
+                    <a class="sifre-unuttum" data-eylem="modal-degistir" data-modal="modal-sifre">Şifremi unuttum</a>
+                </div>
+                <button type="submit" class="form-btn">Giriş Yap</button>
+            </form>
+            <div class="form-alt-link"><span data-eylem="modal-degistir" data-modal="modal-kayit">Hesabınız yok mu? Kayıt Ol</span></div>
+        </div>
+    </div>
+
+    <!-- ŞİFRE SIFIRLAMA -->
+    <div id="modal-sifre" class="modal-arkaplan">
+        <div class="modal-kutu">
+            <div class="modal-ust"><h3>Şifre Sıfırlama</h3><button class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <p class="modal-aciklama">Hesabına kayıtlı e-posta adresini yaz. Sana şifreni sıfırlaman için bir bağlantı göndereceğiz.</p>
+            <div class="form-mesaj hata" id="sifre-hata"></div>
+            <div class="form-mesaj basari" id="sifre-basari"></div>
+            <form id="sifre-formu">
+                <div class="form-grubu"><label for="sifre-email">E-posta</label><input type="email" id="sifre-email" class="form-girdi" autocomplete="email" required></div>
+                <button type="submit" class="form-btn">Sıfırlama Bağlantısı Gönder</button>
+            </form>
+            <div class="form-alt-link"><span data-eylem="modal-degistir" data-modal="modal-giris">Girişe geri dön</span></div>
+        </div>
+    </div>
+
+    <!-- KULLANIM ŞARTLARI -->
+    <div id="modal-sartlar" class="modal-arkaplan">
+        <div class="modal-kutu modal-genis">
+            <div class="modal-ust"><h3>Kullanım Şartları ve Gizlilik</h3><button class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="sartlar-icerik">
+                <p class="sartlar-tarih">Son güncelleme: Aralık 2026</p>
+                <h4>1. Genel</h4>
+                <p>ArdLab, geliştiricilerin yeteneklerini ve projelerini paylaştığı ücretsiz bir eğitim/portfolyo platformudur. Siteyi kullanarak bu şartları kabul etmiş olursun.</p>
+                <h4>2. Hesap</h4>
+                <p>Hesabının güvenliğinden sen sorumlusun. Başkası adına hesap açmak, sahte bilgi girmek yasaktır.</p>
+                <h4>3. İçerik</h4>
+                <p>Paylaştığın projeler, gönderiler, sorular, cevaplar, yorumlar ve mesajlar senin sorumluluğundadır. Hakaret, spam, yasa dışı veya başkasının telif hakkını ihlal eden içerik paylaşmak yasaktır. Bu tür içerikler uyarı yapılmadan silinebilir, kuralları tekrar ihlal eden hesaplar engellenebilir.</p>
+
+                <h4 id="gizlilik-bolumu">4. Kişisel Verilerin Korunması (KVKK Aydınlatma Metni)</h4>
+                <p>6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında, ArdLab'i kullanırken işlenen veriler ve amaçları aşağıdadır.</p>
+                <table class="sartlar-tablo">
+                    <tr><th>Veri</th><th>Neden işlenir?</th></tr>
+                    <tr><td>Ad, kullanıcı adı, giriş e-postası</td><td>Hesap oluşturma ve giriş yapabilmen için</td></tr>
+                    <tr><td>Profil bilgileri (biyografi, meslek, yetenekler, sosyal linkler, iletişim e-postası)</td><td>Profilinin diğer kullanıcılara gösterilmesi için (sen eklersen)</td></tr>
+                    <tr><td>Projeler, gönderiler, sorular, cevaplar, yorumlar, beğeniler, oylar</td><td>Sitenin temel işlevleri için</td></tr>
+                    <tr><td>Özel mesajlar</td><td>Yalnızca sen ve mesajlaştığın kişi görebilsin diye</td></tr>
+                    <tr><td>İletişim formuna yazdıkların (ad, e-posta, mesaj)</td><td>Sana geri dönüş yapılabilmesi için; sadece site yöneticisi görür</td></tr>
+                    <tr><td>Şikayetler</td><td>Kurallara aykırı içeriklerin incelenmesi için</td></tr>
+                </table>
+                <p><b>Nerede saklanır?</b> Veriler Google Firebase (Authentication ve Cloud Firestore) altyapısında saklanır. Şifren ArdLab'e hiçbir zaman açık olarak ulaşmaz; Google tarafından şifrelenerek tutulur. Verilerin reklam amacıyla kullanılmaz, satılmaz ve üçüncü kişilerle paylaşılmaz.</p>
+                <p><b>Kim görebilir?</b> Profilin ve paylaşımların, giriş yapmış diğer kullanıcılar tarafından görülebilir. Giriş e-postan kimseye gösterilmez; "Bana Ulaş" butonu yalnızca profilinde yazdığın iletişim e-postasını kullanır.</p>
+                <p><b>Çerezler:</b> Site reklam veya takip çerezi kullanmaz. Tarayıcında yalnızca oturumunun açık kalması ve tema tercihin (açık/koyu) için gerekli küçük kayıtlar tutulur.</p>
+                <p><b>Hakların:</b> Verilerine erişme, düzeltme ve silme hakkın vardır. Profil bilgilerini Profilim'den değiştirebilir, tüm hesabını ve verilerini <b>Profilim &gt; Hesabımı Sil</b> ile kalıcı olarak silebilirsin. Diğer talepler için <a class="alt-link" data-eylem="iletisim-ac">İletişim formunu</a> kullanabilirsin.</p>
+
+                <h4>5. Sorumluluk</h4>
+                <p>ArdLab bir öğrenci projesidir ve "olduğu gibi" sunulur. Kullanıcıların paylaştığı içeriklerden ve dış bağlantılardan (canlı demo, GitHub vb.) site yöneticisi sorumlu değildir.</p>
+            </div>
+            <button class="form-btn" data-eylem="modal-kapat">Anladım</button>
+        </div>
+    </div>
+
+    <!-- İLETİŞİM FORMU (giriş yapmadan da kullanılabilir; mesajlar Yönetim Paneli'ne düşer) -->
+    <div id="modal-iletisim" class="modal-arkaplan">
+        <div class="modal-kutu modal-genis">
+            <div class="modal-ust"><h3><i class="fa-solid fa-envelope-open-text" style="color:var(--ana-mavi);"></i> Bize Ulaşın</h3><button type="button" class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="iletisim-form-alani">
+                <p class="modal-aciklama">Öneri, hata bildirimi ya da sorun mu var? Yaz, en kısa sürede e-postana dönüş yapalım.</p>
+                <div class="form-mesaj hata" id="iletisim-hata"></div>
+                <form id="iletisim-formu" novalidate>
+                    <div class="form-satir">
+                        <div class="form-grubu"><label for="iletisim-ad">Adın *</label><input type="text" id="iletisim-ad" class="form-girdi" maxlength="80" autocomplete="name" placeholder="Adın Soyadın" required></div>
+                        <div class="form-grubu"><label for="iletisim-eposta">E-posta *</label><input type="email" id="iletisim-eposta" class="form-girdi" maxlength="120" autocomplete="email" placeholder="ornek@mail.com" required></div>
+                    </div>
+                    <div class="form-grubu"><label for="iletisim-konu">Konu *</label>
+                        <select id="iletisim-konu" class="form-girdi" required>
+                            <option value="" disabled selected>Seçiniz...</option>
+                            <option>Öneri</option>
+                            <option>Hata bildirimi</option>
+                            <option>Soru</option>
+                            <option>Hesap / Veri talebi</option>
+                            <option>İşbirliği</option>
+                            <option>Diğer</option>
+                        </select>
+                    </div>
+                    <div class="form-grubu"><label for="iletisim-mesaj">Mesajın * <small class="gri" id="iletisim-sayac">0 / 2000</small></label>
+                        <textarea id="iletisim-mesaj" class="form-girdi" rows="5" maxlength="2000" placeholder="En az 10 karakter..." required></textarea></div>
+                    <!-- Bot tuzağı: insanlar görmez, botlar doldurur -->
+                    <div class="iletisim-tuzak" aria-hidden="true"><label for="iletisim-web">Web siteniz</label><input type="text" id="iletisim-web" tabindex="-1" autocomplete="off"></div>
+                    <p class="iletisim-not"><i class="fa-solid fa-lock"></i> Bilgilerin sadece site yöneticisi tarafından görülür ve sana dönüş yapmak dışında kullanılmaz.</p>
+                    <div class="modal-alt-butonlar"><button type="button" class="btn-iptal" data-eylem="modal-kapat">Vazgeç</button><button type="submit" class="btn-proje-kaydet"><i class="fa-solid fa-paper-plane"></i> Gönder</button></div>
+                </form>
+            </div>
+            <div id="iletisim-basarili" class="iletisim-basarili" hidden>
+                <div class="ib-ikon"><i class="fa-solid fa-check"></i></div>
+                <h4>Mesajın ulaştı!</h4>
+                <p>Teşekkürler. En kısa sürede <b id="iletisim-basarili-eposta"></b> adresine dönüş yapılacak.</p>
+                <button type="button" class="form-btn" data-eylem="modal-kapat">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GITHUB'DAN İÇE AKTAR -->
+    <div id="modal-gh-aktar" class="modal-arkaplan">
+        <div class="modal-kutu modal-genis">
+            <div class="modal-ust"><h3><i class="fa-brands fa-github"></i> GitHub'dan İçe Aktar</h3><button type="button" class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <p class="modal-aciklama">Herkese açık GitHub depolarını seç, tek tıkla ArdLab projesi olsunlar. README açıklama olur, dil ve konular teknoloji etiketi olur.</p>
+            <form id="gh-aktar-formu" class="gh-arama">
+                <div class="gh-girdi"><span>github.com/</span><input type="text" id="gh-kullanici" maxlength="39" placeholder="kullanici-adi" autocomplete="off" spellcheck="false" required></div>
+                <button type="submit" class="btn-proje-kaydet"><i class="fa-solid fa-magnifying-glass"></i> Depoları Getir</button>
+            </form>
+            <div id="gh-liste" class="gh-liste"></div>
+            <div class="gh-alt" id="gh-alt" hidden>
+                <label class="gh-secenek"><input type="checkbox" id="gh-readme" checked> README'yi açıklama olarak kullan</label>
+                <label class="gh-secenek"><input type="checkbox" id="gh-fork"> Fork'ları da göster</label>
+                <div class="modal-alt-butonlar"><button type="button" class="btn-iptal" data-eylem="modal-kapat">Vazgeç</button>
+                    <button type="button" class="btn-proje-kaydet" id="gh-aktar-btn" data-eylem="gh-aktar" disabled><i class="fa-solid fa-file-import"></i> Seçilenleri Aktar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HAKKINDA -->
+    <div id="modal-hakkinda" class="modal-arkaplan">
+        <div class="modal-kutu modal-genis">
+            <div class="modal-ust"><h3><i class="fa-solid fa-circle-info" style="color:var(--ana-mavi);"></i> ArdLab Hakkında</h3><button type="button" class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="hakkinda">
+                <div class="hk-logo"><span>&lt;/&gt;</span> ArdLab</div>
+                <p class="hk-ozet">ArdLab, Türkçe konuşan geliştiricilerin projelerini sergilediği, kod paylaştığı, soru sorup cevapladığı ve birlikte ekip kurduğu <b>ücretsiz ve açık kaynak</b> bir geliştirici sosyal ağıdır.</p>
+
+                <h4><i class="fa-solid fa-bullseye"></i> Amaç</h4>
+                <p>Öğrenci ve yeni başlayan geliştiricilerin dağınık platformlar yerine tek bir yerde portfolyo oluşturması, birbirinden öğrenmesi ve proje ortağı bulmasını kolaylaştırmak.</p>
+
+                <h4><i class="fa-solid fa-layer-group"></i> Neler yapabilirsin?</h4>
+                <div class="hk-izgara">
+                    <span><i class="fa-solid fa-id-card"></i> Profil ve yetenekler</span>
+                    <span><i class="fa-solid fa-laptop-code"></i> Proje vitrini, canlı demo</span>
+                    <span><i class="fa-solid fa-code"></i> Kod paylaşımı</span>
+                    <span><i class="fa-solid fa-circle-question"></i> Soru-Cevap</span>
+                    <span><i class="fa-solid fa-people-group"></i> Ekip Bul</span>
+                    <span><i class="fa-solid fa-comments"></i> Mesajlaşma, bildirimler</span>
+                    <span><i class="fa-solid fa-calendar-days"></i> Aktivite haritası</span>
+                    <span><i class="fa-solid fa-shield-halved"></i> Şikayet ve moderasyon</span>
+                </div>
+
+                <h4><i class="fa-solid fa-gears"></i> Kullanılan teknolojiler</h4>
+                <div class="hk-etiketler">
+                    <span>HTML5</span><span>CSS3</span><span>JavaScript (ES2020)</span><span>Firebase Authentication</span><span>Cloud Firestore</span><span>Firestore Güvenlik Kuralları</span><span>highlight.js</span><span>marked</span><span>DOMPurify</span><span>Font Awesome</span>
+                </div>
+
+                <h4><i class="fa-solid fa-user-graduate"></i> Geliştirici</h4>
+                <div class="bu-kisi">
+                    <div class="bu-avatar">İA</div>
+                    <div><b>İdris Arda Kılınç</b><small>Bilgisayar Programcılığı öğrencisi · ArdLab geliştiricisi</small></div>
+                </div>
+                    <div class="bu-kartlar">
+                        <a class="bu-kart" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=idrisardakilinc%40gmail.com&amp;su=ArdLab%20-%20Bize%20Ula%C5%9F%C4%B1n" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-envelope"></i><span><small>E-posta</small>idrisardakilinc@gmail.com</span></a>
+                        <a class="bu-kart" href="https://github.com/idrisarda" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i><span><small>GitHub</small>github.com/idrisarda</span></a>
+                        <a class="bu-kart" href="https://www.linkedin.com/in/idris-arda-k%C4%B1l%C4%B1n%C3%A7-b02735395/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i><span><small>LinkedIn</small>İdris Arda Kılınç</span></a>
+                        <div class="bu-kart"><i class="fa-solid fa-graduation-cap"></i><span><small>Üniversite</small>Giresun Üniversitesi Meslek Yüksekokulu</span></div>
+                        <div class="bu-kart"><i class="fa-solid fa-laptop-code"></i><span><small>Bölüm</small>Bilgisayar Programcılığı</span></div>
+                        <div class="bu-kart"><i class="fa-solid fa-location-dot"></i><span><small>Şehir</small>Giresun, Merkez</span></div>
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- YETENEK EKLEME -->
+    <div id="modal-yetenek" class="modal-arkaplan">
+        <div class="modal-kutu">
+            <div class="modal-ust"><h3>Yetenek Seçin</h3><button class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <input type="text" id="yetenek-arama" class="form-girdi" placeholder="Teknoloji ara... (örn: python)" style="margin-bottom:14px;">
+            <div id="yetenek-secenekleri" class="secenek-listesi"></div>
+        </div>
+    </div>
+
+    <!-- PROJE EKLE / DÜZENLE -->
+    <div id="modal-proje" class="modal-arkaplan">
+        <div class="modal-kutu modal-cok-genis">
+            <div class="modal-ust">
+                <h3 id="proje-modal-baslik"><i class="fa-solid fa-cloud-arrow-up" style="color:var(--ana-mavi);"></i> Yeni Proje Ekle</h3>
+                <button type="button" class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="proje-formu">
+                <div class="form-satir">
+                    <div class="form-grubu"><label for="proje-baslik">Proje Başlığı *</label><input type="text" id="proje-baslik" class="form-girdi" maxlength="80" placeholder="Örn: E-Ticaret Web Sitesi" required></div>
+                    <div class="form-grubu"><label for="proje-etiketler">Kullanılan Teknolojiler (virgülle ayırın)</label><input type="text" id="proje-etiketler" class="form-girdi" maxlength="150" placeholder="Örn: React, Node.js, MongoDB"></div>
+                </div>
+                <div class="form-grubu">
+                    <label for="proje-aciklama">Proje Açıklaması * <small class="gri">(Markdown destekler: ## başlık, **kalın**, - liste, ```kod```)</small></label>
+                    <div class="md-editor" style="--md-yukseklik:260px">
+                        <div class="md-panel">
+                            <div class="md-panel-ust"><span class="md-ad"><i class="fa-brands fa-markdown"></i> Markdown</span><button type="button" class="md-arac" data-eylem="md-arac" data-alan="proje-aciklama" data-tur="kalin" title="Kalın"><i class="fa-solid fa-bold"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="proje-aciklama" data-tur="italik" title="İtalik"><i class="fa-solid fa-italic"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="proje-aciklama" data-tur="baslik" title="Başlık"><i class="fa-solid fa-heading"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="proje-aciklama" data-tur="liste" title="Liste"><i class="fa-solid fa-list-ul"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="proje-aciklama" data-tur="link" title="Link"><i class="fa-solid fa-link"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="proje-aciklama" data-tur="kod" title="Satır içi kod"><i class="fa-solid fa-terminal"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="proje-aciklama" data-tur="blok" title="Kod bloğu"><i class="fa-solid fa-code"></i></button></div>
+                            <textarea id="proje-aciklama" class="md-yazi" maxlength="5000" placeholder="Projenin amacından ve özelliklerinden bahset..."></textarea>
+                        </div>
+                        <div class="md-panel">
+                            <div class="md-panel-ust"><span class="md-ad"><i class="fa-solid fa-eye"></i> Canlı Önizleme</span></div>
+                            <div id="proje-aciklama-onizleme" class="md-onizleme md-icerik"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-satir">
+                    <div class="form-grubu"><label for="proje-link">Proje Linki (GitHub vb.)</label><input type="url" id="proje-link" class="form-girdi" placeholder="https://github.com/kullanici/proje"></div>
+                    <div class="form-grubu"><label for="proje-demo"><span class="canli-nokta"></span> Canlı Demo Linki <small class="gri">(isteğe bağlı)</small></label><input type="url" id="proje-demo" class="form-girdi" placeholder="https://kullanici.github.io/proje"></div>
+                </div>
+                <div class="form-satir">
+                    <div class="form-grubu">
+                        <label>Ekran Görüntüsü / Kapak Resmi</label>
+                        <label class="dosya-secici-etiket" for="proje-gorsel-input">
+                            <i class="fa-solid fa-image"></i>
+                            <span id="proje-gorsel-bilgi">Resim Seç (PNG, JPG)</span>
+                            <input type="file" id="proje-gorsel-input" accept="image/*" hidden>
+                        </label>
+                    </div>
+                </div>
+                <div id="proje-gorsel-onizleme" class="gorsel-onizleme"></div>
+                <div class="modal-alt-butonlar">
+                    <button type="button" class="btn-iptal" data-eylem="modal-kapat">Vazgeç</button>
+                    <button type="submit" class="btn-proje-kaydet" id="proje-kaydet-btn"><i class="fa-solid fa-plus"></i> Projeyi Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PROJE DETAY (BEĞENİ + YORUMLAR) -->
+    <div id="modal-proje-detay" class="modal-arkaplan">
+        <div class="modal-kutu modal-genis">
+            <div class="modal-ust">
+                <h3>Proje Detayı</h3>
+                <button class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="proje-detay-icerik"></div>
+            <div id="demo-alani" hidden>
+                <div class="demo-arac">
+                    <div class="gorunum">
+                        <button type="button" id="demo-gorunum-masa" class="aktif" data-eylem="demo-gorunum" data-gorunum="masa"><i class="fa-solid fa-desktop"></i> Masaüstü</button>
+                        <button type="button" id="demo-gorunum-telefon" data-eylem="demo-gorunum" data-gorunum="telefon"><i class="fa-solid fa-mobile-screen"></i> Telefon</button>
+                    </div>
+                    <a id="demo-yeni-sekme" class="btn-ikincil btn-kucuk" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Yeni sekmede aç</a>
+                </div>
+                <div class="demo-cerceve" id="demo-cerceve">
+                    <div class="demo-cerceve-ust"><i></i><i></i><i></i><span class="demo-adres"><i class="fa-solid fa-lock"></i> <span id="demo-adres"></span></span></div>
+                    <div id="demo-cerceve-ic"></div>
+                </div>
+                <p class="ipucu">Demo açılmıyorsa site başka sayfaların içinde açılmaya izin vermiyor olabilir; "Yeni sekmede aç"ı kullan.</p>
+            </div>
+            <div class="yorum-bolumu">
+                <h4 id="yorum-baslik">Yorumlar</h4>
+                <div id="yorum-listesi"></div>
+                <form id="yorum-formu" class="yorum-formu">
+                    <textarea id="yorum-input" class="form-girdi" rows="1" maxlength="1000" placeholder="Bir yorum yaz... (kod için ``` kullan, Shift+Enter yeni satır)" required></textarea>
+                    <button type="submit" class="btn-gonder" title="Gönder"><i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAKİPÇİ / TAKİP LİSTESİ -->
+    <div id="modal-kisi-listesi" class="modal-arkaplan">
+        <div class="modal-kutu">
+            <div class="modal-ust"><h3 id="kisi-listesi-baslik">Takipçiler</h3><button class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="kisi-listesi-icerik" class="kisi-listesi"></div>
+        </div>
+    </div>
+
+    <!-- ŞİKAYET ET -->
+    <div id="modal-sikayet" class="modal-arkaplan">
+        <div class="modal-kutu">
+            <div class="modal-ust"><h3><i class="fa-solid fa-flag" style="color:var(--tehlike);"></i> Şikayet Et</h3><button class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <p class="modal-aciklama" id="sikayet-hedef-metni">Bu içeriği neden şikayet ediyorsun?</p>
+            <div class="form-mesaj hata" id="sikayet-hata"></div>
+            <form id="sikayet-formu">
+                <div class="form-grubu">
+                    <label for="sikayet-sebep">Sebep *</label>
+                    <select id="sikayet-sebep" class="form-girdi" required>
+                        <option value="" disabled selected>Seçiniz...</option>
+                        <option>Spam / Reklam</option>
+                        <option>Hakaret / Taciz</option>
+                        <option>Uygunsuz içerik</option>
+                        <option>Telif hakkı ihlali / Çalıntı proje</option>
+                        <option>Sahte hesap</option>
+                        <option>Diğer</option>
+                    </select>
+                </div>
+                <div class="form-grubu">
+                    <label for="sikayet-aciklama">Açıklama (isteğe bağlı)</label>
+                    <textarea id="sikayet-aciklama" class="form-girdi" rows="3" maxlength="500" placeholder="Yöneticiye iletmek istediğin ek bilgi..."></textarea>
+                </div>
+                <div class="modal-alt-butonlar">
+                    <button type="button" class="btn-iptal" data-eylem="modal-kapat">Vazgeç</button>
+                    <button type="submit" class="btn-tehlike"><i class="fa-solid fa-flag"></i> Şikayeti Gönder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- HESABI SİL -->
+    <div id="modal-hesap-sil" class="modal-arkaplan">
+        <div class="modal-kutu">
+            <div class="modal-ust"><h3><i class="fa-solid fa-user-xmark" style="color:var(--tehlike);"></i> Hesabımı Sil</h3><button class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="uyari-kutusu">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <p>Hesabını silersen <b>profilin, projelerin, proje görsellerin, yorumların, beğenilerin ve mesajların kalıcı olarak silinir.</b> Bu işlem geri alınamaz.</p>
+            </div>
+            <div class="form-mesaj hata" id="hesap-sil-hata"></div>
+            <form id="hesap-sil-formu">
+                <div class="form-grubu" id="hesap-sil-sifre-grup">
+                    <label for="hesap-sil-sifre">Güvenlik için şifren</label>
+                    <input type="password" id="hesap-sil-sifre" class="form-girdi" autocomplete="current-password">
+                </div>
+                <p class="ipucu" id="hesap-sil-sosyal-not" hidden>Güvenlik için Google/GitHub hesabınla tekrar giriş yapman istenecek.</p>
+                <div class="form-grubu">
+                    <label for="hesap-sil-onay">Onaylamak için kutuya <b>SİL</b> yaz</label>
+                    <input type="text" id="hesap-sil-onay" class="form-girdi" autocomplete="off" required>
+                </div>
+                <div class="modal-alt-butonlar">
+                    <button type="button" class="btn-iptal" data-eylem="modal-kapat">Vazgeç</button>
+                    <button type="submit" class="btn-tehlike" id="hesap-sil-btn"><i class="fa-solid fa-trash"></i> Hesabımı Kalıcı Olarak Sil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- İLAN VER (EKİP BUL) -->
+    <div id="modal-ilan" class="modal-arkaplan">
+        <div class="modal-kutu modal-genis">
+            <div class="modal-ust"><h3><i class="fa-solid fa-people-group" style="color:var(--ana-mavi);"></i> Ekip İlanı Ver</h3><button type="button" class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <form id="ilan-formu">
+                <div class="form-grubu"><label for="ilan-baslik">İlan Başlığı *</label><input type="text" id="ilan-baslik" class="form-girdi" maxlength="120" placeholder="Örn: Hackathon için Python + React ekibi kuruyorum" required></div>
+                <div class="form-grubu"><label for="ilan-aciklama">Açıklama</label><textarea id="ilan-aciklama" class="form-girdi" rows="3" maxlength="1500" placeholder="Proje ne hakkında, ne zaman başlıyor, nasıl çalışacaksınız?"></textarea></div>
+                <div class="form-satir">
+                    <div class="form-grubu"><label for="ilan-kategori">Kategori</label><select id="ilan-kategori" class="form-girdi"></select></div>
+                    <div class="form-grubu"><label for="ilan-sontarih">Son Başvuru Tarihi</label><input type="date" id="ilan-sontarih" class="form-girdi"></div>
+                </div>
+                <div class="form-grubu"><label for="ilan-teknolojiler">Teknolojiler (virgülle)</label><input type="text" id="ilan-teknolojiler" class="form-girdi" maxlength="150" placeholder="Örn: Python, React, Firebase"></div>
+                <div class="form-grubu">
+                    <label>Aranan Roller * <small class="gri">(rol adı ve kaç kişi)</small></label>
+                    <div id="ilan-roller" class="ilan-roller"></div>
+                    <button type="button" class="btn-metin" data-eylem="rol-ekle"><i class="fa-solid fa-plus"></i> Rol ekle</button>
+                </div>
+                <div class="modal-alt-butonlar"><button type="button" class="btn-iptal" data-eylem="modal-kapat">Vazgeç</button><button type="submit" class="btn-proje-kaydet"><i class="fa-solid fa-bullhorn"></i> İlanı Yayınla</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BAŞVUR -->
+    <div id="modal-basvuru" class="modal-arkaplan">
+        <div class="modal-kutu">
+            <div class="modal-ust"><h3><i class="fa-solid fa-hand" style="color:var(--ana-mavi);"></i> Ekibe Başvur</h3><button type="button" class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <p class="modal-aciklama" id="basvuru-ilan-bilgi"></p>
+            <form id="basvuru-formu">
+                <label class="form-etiket">Hangi rol için başvuruyorsun?</label>
+                <div id="basvuru-roller" class="rol-secenekleri"></div>
+                <div class="form-grubu"><label for="basvuru-mesaj">Kısa bir mesaj</label><textarea id="basvuru-mesaj" class="form-girdi" rows="3" maxlength="500" placeholder="Kendinden ve neden katılmak istediğinden bahset..."></textarea></div>
+                <div class="basvuru-ek-baslik"><i class="fa-solid fa-paperclip"></i> Kendini tanıt <small>(isteğe bağlı)</small></div>
+                <div class="form-grubu"><label for="basvuru-github"><i class="fa-brands fa-github"></i> GitHub profilin</label><input type="text" inputmode="url" autocomplete="off" id="basvuru-github" class="form-girdi" maxlength="200" placeholder="https://github.com/kullanici-adi"></div>
+                <div class="form-grubu"><label>ArdLab projelerinden göster <small class="gri">(en fazla 3)</small></label><div id="basvuru-projeler" class="basvuru-proje-sec"></div></div>
+                <div class="form-grubu"><label for="basvuru-link"><i class="fa-solid fa-link"></i> Başka bir proje / portfolyo linki</label><input type="text" inputmode="url" autocomplete="off" id="basvuru-link" class="form-girdi" maxlength="300" placeholder="https://..."></div>
+                <div class="modal-alt-butonlar"><button type="button" class="btn-iptal" data-eylem="modal-kapat">Vazgeç</button><button type="submit" class="btn-proje-kaydet"><i class="fa-solid fa-paper-plane"></i> Başvuruyu Gönder</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SORU SOR -->
+    <div id="modal-soru" class="modal-arkaplan">
+        <div class="modal-kutu modal-cok-genis">
+            <div class="modal-ust"><h3><i class="fa-solid fa-circle-question" style="color:var(--ana-mavi);"></i> Soru Sor</h3><button type="button" class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
+            <form id="soru-formu">
+                <div class="form-grubu"><label for="soru-baslik">Başlık * <small class="gri">(sorunu tek cümleyle özetle)</small></label><input type="text" id="soru-baslik" class="form-girdi" maxlength="150" placeholder="Örn: Flutter'da uygulama kapalıyken bildirim neden gelmiyor?" required></div>
+                <div class="form-grubu"><label for="soru-metin">Ayrıntılar</label>
+                    <div class="md-editor" style="--md-yukseklik:240px">
+                        <div class="md-panel">
+                            <div class="md-panel-ust"><span class="md-ad"><i class="fa-brands fa-markdown"></i> Markdown</span><button type="button" class="md-arac" data-eylem="md-arac" data-alan="soru-metin" data-tur="kalin" title="Kalın"><i class="fa-solid fa-bold"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="soru-metin" data-tur="italik" title="İtalik"><i class="fa-solid fa-italic"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="soru-metin" data-tur="baslik" title="Başlık"><i class="fa-solid fa-heading"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="soru-metin" data-tur="liste" title="Liste"><i class="fa-solid fa-list-ul"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="soru-metin" data-tur="link" title="Link"><i class="fa-solid fa-link"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="soru-metin" data-tur="kod" title="Satır içi kod"><i class="fa-solid fa-terminal"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="soru-metin" data-tur="blok" title="Kod bloğu"><i class="fa-solid fa-code"></i></button></div>
+                            <textarea id="soru-metin" class="md-yazi" maxlength="5000" placeholder="Ne yapmaya çalışıyorsun, ne oldu, ne denedin? Kodu ``` içinde paylaş."></textarea>
+                        </div>
+                        <div class="md-panel">
+                            <div class="md-panel-ust"><span class="md-ad"><i class="fa-solid fa-eye"></i> Canlı Önizleme</span></div>
+                            <div id="soru-metin-onizleme" class="md-onizleme md-icerik"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-grubu"><label for="soru-etiketler">Etiketler <small class="gri">(virgülle, en fazla 5)</small></label><input type="text" id="soru-etiketler" class="form-girdi" maxlength="100" placeholder="flutter, bildirim, android"></div>
+                <div class="modal-alt-butonlar"><button type="button" class="btn-iptal" data-eylem="modal-kapat">Vazgeç</button><button type="submit" class="btn-proje-kaydet"><i class="fa-solid fa-paper-plane"></i> Soruyu Yayınla</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AKTİVİTE HARİTASI İPUCU -->
+    <div id="isi-ipucu" hidden></div>
+
+    <!-- SOHBETİ SİL -->
+    <div id="modal-sohbet-sil" class="modal-arkaplan">
+        <div class="modal-kutu modal-kucuk">
+            <div class="onay-ikon"><i class="fa-solid fa-comment-slash"></i></div>
+            <p id="sohbet-sil-metni" class="sohbet-sil-baslik">Sohbet silinsin mi?</p>
+            <div class="sil-secenekleri">
+                <button class="sil-secenek" data-eylem="sohbet-sil" data-tur="ben">
+                    <i class="fa-solid fa-user"></i>
+                    <span><b>Sadece benden sil</b><small>Sohbet senin listenden kalkar. Karşı taraf mesajları görmeye devam eder.</small></span>
+                </button>
+                <button class="sil-secenek tehlike" data-eylem="sohbet-sil" data-tur="herkes">
+                    <i class="fa-solid fa-users-slash"></i>
+                    <span><b>Herkesten sil</b><small id="sohbet-sil-herkes-aciklama">Tüm mesajlar iki taraftan da kalıcı olarak silinir. Geri alınamaz.</small></span>
+                </button>
+            </div>
+            <button class="btn-iptal" data-eylem="modal-kapat" style="width:100%;">Vazgeç</button>
+        </div>
+    </div>
+
+    <!-- ONAY PENCERESİ (confirm yerine) -->
+    <div id="modal-onay" class="modal-arkaplan">
+        <div class="modal-kutu modal-kucuk">
+            <div class="onay-ikon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <p id="onay-metni">Emin misiniz?</p>
+            <div class="modal-alt-butonlar ortali">
+                <button type="button" class="btn-iptal" id="onay-hayir">Vazgeç</button>
+                <button type="button" class="btn-tehlike" id="onay-evet">Evet, sil</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =========================================================
+         3. PROFİL KURULUM / DÜZENLEME EKRANI
+         ========================================================= -->
+    <div id="kurulum-ekrani" class="ekran">
+        <div class="kurulum-kutu">
+            <div class="kurulum-baslik">
+                <h2 id="kurulum-baslik-metni">Profilini Tamamla</h2>
+                <p id="kurulum-alt-metni">ArdLab topluluğuna hoş geldin! Kendini tanıt.</p>
+            </div>
+            <form id="kurulum-formu">
+                <div class="foto-secici">
+                    <div class="profil-ust-avatar" id="kurulum-foto-onizleme"><i class="fa-solid fa-user"></i></div>
+                    <div>
+                        <label class="btn-ikincil" for="kurulum-foto-input"><i class="fa-solid fa-camera"></i> Profil Fotoğrafı Seç</label>
+                        <input type="file" id="kurulum-foto-input" accept="image/*" hidden>
+                        <button type="button" class="btn-metin" id="kurulum-foto-kaldir">Fotoğrafı kaldır</button>
+                        <small class="ipucu">İsteğe bağlı. Otomatik küçültülür.</small>
+                    </div>
+                </div>
+
+                <div class="form-grubu"><label for="kurulum-ad">Ad Soyad *</label><input type="text" id="kurulum-ad" class="form-girdi" maxlength="50" placeholder="Adınız Soyadınız" required></div>
+                <div class="form-satir">
+                    <div class="form-grubu" style="flex:1; min-width:120px;"><label for="kurulum-yas">Yaşınız *</label><input type="number" id="kurulum-yas" class="form-girdi" min="10" max="99" placeholder="Örn: 20" required></div>
+                    <div class="form-grubu" style="flex:2;">
+                        <label for="kurulum-is">Mesleğiniz *</label>
+                        <select id="kurulum-is" class="form-girdi" required>
+                            <option value="" disabled selected>Seçiniz...</option>
+                            <option value="Öğrenci">Öğrenci</option>
+                            <option value="Geliştirici">Geliştirici</option>
+                            <option value="Tasarımcı">Tasarımcı</option>
+                            <option value="Veri Bilimci">Veri Bilimci</option>
+                            <option value="Oyun Geliştirici">Oyun Geliştirici</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sadece Öğrenci seçildiğinde açılır -->
+                <div id="ogrenci-detay" hidden>
+                    <div class="form-satir">
+                        <div class="form-grubu" style="flex:1;">
+                            <label for="kurulum-egitim">Eğitim Seviyesi</label>
+                            <select id="kurulum-egitim" class="form-girdi">
+                                <option value="Lise">Lise</option>
+                                <option value="Üniversite" selected>Üniversite</option>
+                                <option value="Yüksek Lisans">Yüksek Lisans</option>
+                            </select>
+                        </div>
+                        <div class="form-grubu" style="flex:2;">
+                            <label for="kurulum-okul">Okul / Kurum Adı</label>
+                            <input type="text" id="kurulum-okul" class="form-girdi" maxlength="80" placeholder="Örn: Giresun Üniversitesi">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grubu">
+                    <label for="kurulum-bio">Kısa Biyografi (Hakkımda)</label>
+                    <textarea id="kurulum-bio" class="form-girdi" rows="3" maxlength="500" placeholder="Kendinizden kısaca bahsedin..."></textarea>
+                </div>
+
+                <div class="form-grubu">
+                    <label for="kurulum-iletisim-email">İletişim E-postası ("Bana Ulaş" butonu için)</label>
+                    <input type="email" id="kurulum-iletisim-email" class="form-girdi" placeholder="ornek@mail.com">
+                </div>
+
+                <div class="form-grubu">
+                    <label>Sosyal Medya Linkleriniz (İsteğe Bağlı)</label>
+                    <div class="sosyal-medya-kutusu"><i class="fa-brands fa-github"></i><input type="url" id="kurulum-github" class="form-girdi" placeholder="https://github.com/kullaniciadi"></div>
+                    <div class="sosyal-medya-kutusu"><i class="fa-brands fa-linkedin" style="color:#0A66C2;"></i><input type="url" id="kurulum-linkedin" class="form-girdi" placeholder="https://linkedin.com/in/..."></div>
+                    <div class="sosyal-medya-kutusu"><i class="fa-brands fa-youtube" style="color:#FF0000;"></i><input type="url" id="kurulum-youtube" class="form-girdi" placeholder="https://youtube.com/@..."></div>
+                    <small class="ipucu">GitHub linkini eklersen herkese açık repoların profilinde otomatik görünür.</small>
+                </div>
+
+                <div class="modal-alt-butonlar">
+                    <button type="button" class="btn-iptal" id="kurulum-vazgec" hidden>Vazgeç</button>
+                    <button type="button" class="btn-iptal" id="kurulum-cikis">Çıkış Yap</button>
+                    <button type="submit" class="form-btn otomatik" id="kurulum-kaydet">Kaydet ve Başla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- =========================================================
+         3b. ENGEL EKRANI
+         ========================================================= -->
+    <div id="engel-ekrani" class="ekran durum-ekrani">
+        <div class="kurulum-kutu durum-kutu">
+            <div class="durum-ikon tehlike"><i class="fa-solid fa-ban"></i></div>
+            <h2>Hesabın Askıya Alındı</h2>
+            <p>Hesabın, topluluk kurallarını ihlal ettiği için bir yönetici tarafından askıya alındı.</p>
+            <p class="ipucu" id="engel-sebep"></p>
+            <div class="modal-alt-butonlar ortali">
+                <button class="btn-iptal" data-eylem="modal-ac" data-modal="modal-sartlar">Kullanım Şartları</button>
+                <button class="btn-tehlike" data-eylem="cikis">Çıkış Yap</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =========================================================
+         4. ANA UYGULAMA
+         ========================================================= -->
+    <div id="ana-uygulama-kapsayici" class="ekran">
+
+        <nav class="ust-menu">
+            <div class="sayfa-ortalayici ust-menu-ic">
+                <div class="logo-metni" data-eylem="git" data-hedef="anasayfa">
+                    <div class="logo-kucuk-kutu"><i class="fa-solid fa-code"></i></div> <span>ArdLab</span>
+                </div>
+
+                <div class="arama-kutusu-kapsayici" id="arama-kapsayici">
+                    <div class="arama-kutusu">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="arama-input" placeholder="Geliştirici veya teknoloji ara (isim, @etiket, python...)" autocomplete="off">
+                    </div>
+                    <div class="arama-sonuclari" id="arama-sonuc-kutusu"></div>
+                </div>
+
+                <div class="sayfa-linkleri" id="sayfa-linkleri">
+                    <a data-eylem="git" data-hedef="anasayfa" data-nav="anasayfa"><i class="fa-solid fa-house"></i><span>Ana Sayfa</span></a>
+                    <a data-eylem="git" data-hedef="kesfet" data-nav="kesfet"><i class="fa-solid fa-compass"></i><span>Keşfet</span></a>
+                    <a data-eylem="git" data-hedef="projelerim" data-nav="projelerim"><i class="fa-solid fa-folder-open"></i><span>Projelerim</span></a>
+                    <a data-eylem="git" data-hedef="ekip" data-nav="ekip"><i class="fa-solid fa-people-group"></i><span>Ekip Bul</span></a>
+                    <a data-eylem="git" data-hedef="sorular" data-nav="sorular"><i class="fa-solid fa-circle-question"></i><span>Soru-Cevap</span></a>
+                    <a data-eylem="git" data-hedef="mesajlar" data-nav="mesajlar"><i class="fa-solid fa-comments"></i><span>Mesajlar</span><b class="sayac-rozet" id="mesaj-sayac" hidden>0</b></a>
+                </div>
+
+                <div class="menu-sag-kisim">
+                    <button class="tema-btn" data-eylem="tema-degistir" title="Açık / Koyu tema"><i class="fa-solid fa-moon"></i></button>
+
+                    <div class="acilir-kapsayici" id="bildirim-kapsayici">
+                        <button class="tema-btn" data-eylem="bildirim-ac" title="Bildirimler">
+                            <i class="fa-solid fa-bell"></i><b class="sayac-rozet" id="bildirim-sayac" hidden>0</b>
+                        </button>
+                        <div class="acilir-menu bildirim-menu">
+                            <div class="acilir-menu-ust"><strong>Bildirimler</strong><button class="btn-metin" data-eylem="bildirimleri-okundu">Tümünü okundu say</button></div>
+                            <div id="bildirim-listesi"></div>
+                        </div>
+                    </div>
+
+                    <div class="acilir-kapsayici" id="profil-menu-kapsayici">
+                        <div class="kullanici-profili" data-eylem="profil-menu-ac" title="Hesap Menüsü">
+                            <div id="menu-avatar"></div>
+                            <span id="aktif-kullanici-adi">Kullanıcı</span>
+                            <i class="fa-solid fa-chevron-down profil-menu-ok"></i>
+                        </div>
+                        <div class="acilir-menu">
+                            <div class="menu-kullanici-bilgi">
+                                <strong id="menu-kullanici-tam-ad">Kullanıcı</strong>
+                                <span class="kullanici-etiketi" id="menu-kullanici-etiket"></span>
+                            </div>
+                            <button class="menu-oge" data-eylem="git" data-hedef="profilim"><i class="fa-solid fa-user"></i> Profilim</button>
+                            <button class="menu-oge" data-eylem="git" data-hedef="kaydedilenler"><i class="fa-solid fa-bookmark"></i> Kaydedilenler</button>
+                            <button class="menu-oge" data-eylem="profil-duzenle"><i class="fa-solid fa-pen"></i> Profili Düzenle</button>
+                            <button class="menu-oge" data-eylem="profil-link-kopyala"><i class="fa-solid fa-link"></i> Profil Linkimi Kopyala</button>
+                            <button class="menu-oge" id="menu-yonetim" data-eylem="git" data-hedef="yonetim" hidden><i class="fa-solid fa-shield-halved"></i> Yönetim Paneli <b class="menu-sayac" id="yonetim-sayac" hidden>0</b></button>
+                            <div class="menu-ayirici"></div>
+                            <button class="menu-oge" data-eylem="cikis"><i class="fa-solid fa-arrow-right-from-bracket"></i> Çıkış</button>
+                            <button class="menu-oge tehlike" data-eylem="hesap-sil-ac"><i class="fa-solid fa-user-xmark"></i> Hesabımı Sil</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- A. ANA SAYFA (3 sütun: mini profil | akış | haftanın projesi & popülerler) -->
+        <section id="view-anasayfa" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici">
+                <div class="ana-duzen">
+
+                    <!-- SOL: mini profil ve kısayollar -->
+                    <aside class="ana-sol">
+                        <div class="kart-kutu mini-profil" id="mini-profil"></div>
+                        <div class="kart-kutu kisayollar" id="kisayollar"></div>
+                    </aside>
+
+                    <!-- ORTA: gönderi yazma + akış -->
+                    <div class="ana-orta">
+                        <div class="kart-kutu yazma-kutusu">
+                            <div class="yaz-satir">
+                                <div id="yazma-avatar"></div>
+                                <textarea id="gonderi-metin" rows="2" maxlength="2000" placeholder="Ne üzerinde çalışıyorsun? #etiket, @kullanıcı ve ```kod``` kullanabilirsin..."></textarea>
+                            </div>
+                            <div id="gonderi-gorsel-onizleme" class="gorsel-onizleme yaz-onizleme"></div>
+                            <div class="yaz-alt">
+                                <label class="yaz-arac" for="gonderi-gorsel-input" title="Görsel ekle"><i class="fa-solid fa-image" style="color:#16a34a;"></i> <span>Görsel</span></label>
+                                <input type="file" id="gonderi-gorsel-input" accept="image/*" hidden>
+                                <button class="yaz-arac" data-eylem="kod-ekle" data-alan="gonderi-metin" title="Kod bloğu ekle"><i class="fa-solid fa-code" style="color:#7c3aed;"></i> <span>Kod</span></button>
+                                <button class="yaz-arac" data-eylem="proje-ekle-ac" title="Yeni proje ekle"><i class="fa-solid fa-rocket" style="color:var(--koyu-mavi);"></i> <span>Proje</span></button>
+                                <span class="yaz-sayac" id="gonderi-sayac">0/2000</span>
+                                <button class="btn-yetenek-ekle" id="gonderi-paylas" disabled><i class="fa-solid fa-paper-plane"></i> Paylaş</button>
+                            </div>
+                        </div>
+
+                        <div class="akis-ust">
+                            <div class="sekme-grubu">
+                                <button class="sekme-btn aktif" data-eylem="akis-sekme" data-sekme="herkes"><i class="fa-solid fa-earth-europe"></i> Herkes</button>
+                                <button class="sekme-btn" data-eylem="akis-sekme" data-sekme="takip"><i class="fa-solid fa-user-group"></i> Takip Ettiklerim</button>
+                            </div>
+                            <div id="akis-etiket-filtre"></div>
+                        </div>
+                        <div class="akis" id="akis"></div>
+                    </div>
+
+                    <!-- SAĞ: cevap bekleyen soru (mobilde akışın üstüne çıkar) -->
+                    <div class="ana-hafta" id="hafta-projesi"></div>
+                    <aside class="ana-sag">
+                        <div class="kart-kutu" id="populer-teknolojiler"></div>
+                        <div class="kart-kutu" id="populer-etiketler"></div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- B. KEŞFET -->
+        <section id="view-kesfet" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici">
+                <div class="sayfa-baslik-satiri">
+                    <div>
+                        <h2>Keşfet</h2>
+                        <p class="sayfa-alt-baslik">Topluluktaki tüm projeleri ve geliştiricileri incele.</p>
+                    </div>
+                    <div class="sekme-grubu">
+                        <button class="sekme-btn aktif" data-eylem="kesfet-sekme" data-sekme="projeler"><i class="fa-solid fa-laptop-code"></i> Projeler</button>
+                        <button class="sekme-btn" data-eylem="kesfet-sekme" data-sekme="gelistiriciler"><i class="fa-solid fa-users"></i> Geliştiriciler</button>
+                    </div>
+                </div>
+                <div class="proje-filtre-alani">
+                    <span class="proje-filtre-baslik"><i class="fa-solid fa-filter"></i> Filtre:</span>
+                    <select id="kesfet-tekno" class="form-girdi kucuk-secim"><option value="">Tüm teknolojiler</option></select>
+                    <select id="kesfet-siralama" class="form-girdi kucuk-secim">
+                        <option value="yeni">En yeni</option>
+                        <option value="populer">En popüler</option>
+                    </select>
+                    <label class="beni-hatirla" style="margin:0;"><input type="checkbox" id="kesfet-takip"> Sadece takip ettiklerim</label>
+                </div>
+                <div class="kart-izgarasi" id="kesfet-izgara"></div>
+            </div>
+        </section>
+
+        <!-- C. PROJELERİM -->
+        <section id="view-projelerim" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici">
+                <div class="sayfa-baslik-satiri">
+                    <div>
+                        <h2>Projelerim &amp; Portfolyo</h2>
+                        <p class="sayfa-alt-baslik">Projelerini incele, teknolojiye göre filtrele, düzenle veya yeni proje ekle.</p>
+                    </div>
+                    <div class="baslik-butonlari">
+                        <button class="btn-gh-aktar" data-eylem="gh-aktar-ac"><i class="fa-brands fa-github"></i> GitHub'dan İçe Aktar</button>
+                        <button class="btn-proje-ekle-modal" data-eylem="proje-ekle-ac"><i class="fa-solid fa-plus"></i> Yeni Proje Ekle</button>
+                    </div>
+                </div>
+                <div class="proje-filtre-alani">
+                    <span class="proje-filtre-baslik"><i class="fa-solid fa-filter"></i> Teknoloji Filtresi:</span>
+                    <div class="proje-filtre-butonlari" id="proje-filtre-butonlari"></div>
+                </div>
+                <div class="kart-izgarasi" id="projelerim-listesi"></div>
+            </div>
+        </section>
+
+        <!-- D. MESAJLAR -->
+        <section id="view-mesajlar" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici">
+                <div class="sohbet-duzeni" id="sohbet-duzeni">
+                    <aside class="sohbet-listesi-kutu">
+                        <div class="sohbet-listesi-ust"><h3>Mesajlar</h3></div>
+                        <div id="sohbet-listesi"></div>
+                    </aside>
+                    <div class="sohbet-paneli">
+                        <div class="sohbet-ust" id="sohbet-ust"></div>
+                        <div class="sohbet-mesajlari" id="sohbet-mesajlari"></div>
+                        <form id="mesaj-formu" class="sohbet-form" hidden>
+                            <input type="text" id="mesaj-input" class="form-girdi" maxlength="1000" placeholder="Mesajını yaz..." autocomplete="off" required>
+                            <button type="submit" class="btn-gonder" title="Gönder"><i class="fa-solid fa-paper-plane"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EKİP BUL -->
+        <section id="view-ekip" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici">
+                <div class="sayfa-baslik-satiri">
+                    <div>
+                        <h2><i class="fa-solid fa-people-group" style="color:var(--koyu-mavi);"></i> Ekip Bul</h2>
+                        <p class="sayfa-alt-baslik">Projene ekip arkadaşı bul ya da bir ekibe katıl.</p>
+                    </div>
+                    <button class="btn-proje-ekle-modal" data-eylem="ilan-ver-ac"><i class="fa-solid fa-plus"></i> İlan Ver</button>
+                </div>
+                <div class="ekip-ust">
+                    <div class="sekme-grubu">
+                        <button class="sekme-btn aktif" data-eylem="ekip-sekme" data-sekme="tum"><i class="fa-solid fa-list"></i> Tüm İlanlar</button>
+                        <button class="sekme-btn" data-eylem="ekip-sekme" data-sekme="benim"><i class="fa-solid fa-inbox"></i> İlanlarım <b class="menu-sayac" id="ekip-bekleyen" hidden>0</b></button>
+                        <button class="sekme-btn" data-eylem="ekip-sekme" data-sekme="basvurularim"><i class="fa-solid fa-paper-plane"></i> Başvurularım</button>
+                    </div>
+                </div>
+                <div class="proje-filtre-butonlari ekip-kategoriler" id="ekip-kategoriler"></div>
+                <div id="ekip-icerik"></div>
+            </div>
+        </section>
+
+        <!-- SORU-CEVAP -->
+        <section id="view-sorular" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici">
+                <div class="sayfa-baslik-satiri">
+                    <div>
+                        <h2><i class="fa-solid fa-circle-question" style="color:var(--koyu-mavi);"></i> Soru-Cevap</h2>
+                        <p class="sayfa-alt-baslik">Takıldığın yeri sor, bildiklerinle başkalarına yardım et.</p>
+                    </div>
+                    <button class="btn-proje-ekle-modal" data-eylem="soru-sor-ac"><i class="fa-solid fa-plus"></i> Soru Sor</button>
+                </div>
+                <div class="soru-duzen">
+                    <div>
+                        <div class="soru-arac">
+                            <div class="sekme-grubu">
+                                <button class="sekme-btn aktif" data-eylem="soru-sekme" data-sekme="yeni">En Yeni</button>
+                                <button class="sekme-btn" data-eylem="soru-sekme" data-sekme="populer">Popüler</button>
+                                <button class="sekme-btn" data-eylem="soru-sekme" data-sekme="cevapsiz">Cevapsız</button>
+                                <button class="sekme-btn" data-eylem="soru-sekme" data-sekme="cozulmemis" title="Cevap almış ya da almamış, henüz çözülmemiş sorular">Çözülmemiş</button>
+                                <button class="sekme-btn" data-eylem="soru-sekme" data-sekme="cozuldu">Çözüldü</button>
+                            </div>
+                            <div class="arama-kutusu soru-ara-kutu"><i class="fa-solid fa-search"></i><input type="text" id="soru-ara" placeholder="Sorularda ara..."></div>
+                        </div>
+                        <div id="soru-etiket-filtre" style="margin-bottom:10px;"></div>
+                        <div class="soru-listesi" id="soru-listesi"></div>
+                    </div>
+                    <aside class="soru-yan">
+                        <div class="kart-kutu" style="background:linear-gradient(135deg,var(--yumusak-mavi),var(--kart-arkaplani));">
+                            <h3>💡 İyi bir soru nasıl sorulur?</h3>
+                            <ul class="ipucu-liste"><li>Başlıkta sorunu kısaca özetle</li><li>Hata mesajını ve kodu ``` içinde paylaş</li><li>Ne denediğini yaz</li><li>Etiket ekle: flutter, python...</li></ul>
+                        </div>
+                        <div class="kart-kutu" id="soru-populer-etiketler"></div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- SORU DETAYI -->
+        <section id="view-soru" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici soru-detay-kap">
+                <div id="soru-detay"></div>
+                <form id="cevap-formu" class="kart-kutu cevap-formu" hidden>
+                    <h3><i class="fa-solid fa-reply" style="color:var(--koyu-mavi);"></i> Cevabın</h3>
+                    <div class="md-editor" style="--md-yukseklik:200px">
+                        <div class="md-panel">
+                            <div class="md-panel-ust"><span class="md-ad"><i class="fa-brands fa-markdown"></i> Markdown</span><button type="button" class="md-arac" data-eylem="md-arac" data-alan="cevap-metin" data-tur="kalin" title="Kalın"><i class="fa-solid fa-bold"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="cevap-metin" data-tur="italik" title="İtalik"><i class="fa-solid fa-italic"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="cevap-metin" data-tur="baslik" title="Başlık"><i class="fa-solid fa-heading"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="cevap-metin" data-tur="liste" title="Liste"><i class="fa-solid fa-list-ul"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="cevap-metin" data-tur="link" title="Link"><i class="fa-solid fa-link"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="cevap-metin" data-tur="kod" title="Satır içi kod"><i class="fa-solid fa-terminal"></i></button><button type="button" class="md-arac" data-eylem="md-arac" data-alan="cevap-metin" data-tur="blok" title="Kod bloğu"><i class="fa-solid fa-code"></i></button></div>
+                            <textarea id="cevap-metin" class="md-yazi" maxlength="5000" placeholder="Çözümünü anlat. Kod için ``` kullanabilirsin."></textarea>
+                        </div>
+                        <div class="md-panel">
+                            <div class="md-panel-ust"><span class="md-ad"><i class="fa-solid fa-eye"></i> Canlı Önizleme</span></div>
+                            <div id="cevap-metin-onizleme" class="md-onizleme md-icerik"></div>
+                        </div>
+                    </div>
+                    <div class="modal-alt-butonlar"><button type="submit" class="btn-proje-kaydet"><i class="fa-solid fa-paper-plane"></i> Cevabı Gönder</button></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- KAYDEDİLENLER -->
+        <section id="view-kaydedilenler" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici">
+                <div class="sayfa-baslik-satiri">
+                    <div>
+                        <h2><i class="fa-solid fa-bookmark" style="color:var(--ana-mavi);"></i> Kaydedilenler</h2>
+                        <p class="sayfa-alt-baslik">Daha sonra bakmak için kaydettiğin projeler ve gönderiler. Sadece sen görürsün.</p>
+                    </div>
+                </div>
+                <div class="kart-izgarasi" id="kaydedilenler-izgara"></div>
+            </div>
+        </section>
+
+        <!-- YÖNETİM PANELİ (sadece yöneticiler) -->
+        <section id="view-yonetim" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici">
+                <div class="sayfa-baslik-satiri">
+                    <div>
+                        <h2><i class="fa-solid fa-shield-halved" style="color:var(--ana-mavi);"></i> Yönetim Paneli</h2>
+                        <p class="sayfa-alt-baslik">Şikayetleri incele, kuralları ihlal eden içerikleri kaldır, iletişim mesajlarını yanıtla.</p>
+                    </div>
+                    <div class="sekme-grubu">
+                        <button class="sekme-btn aktif" data-eylem="yonetim-sekme" data-sekme="acik">Açık Şikayetler</button>
+                        <button class="sekme-btn" data-eylem="yonetim-sekme" data-sekme="kapali">Kapatılanlar</button>
+                        <button class="sekme-btn" data-eylem="yonetim-sekme" data-sekme="engelli">Engellenenler</button>
+                        <button class="sekme-btn" data-eylem="yonetim-sekme" data-sekme="iletisim">İletişim <b class="sekme-sayac" id="iletisim-sekme-sayac" hidden>0</b></button>
+                    </div>
+                </div>
+                <div class="istatistik-izgara" id="yonetim-istatistik"></div>
+                <div class="yonetim-liste" id="yonetim-liste"></div>
+            </div>
+        </section>
+
+        <!-- SAYFA BULUNAMADI (404) -->
+        <section id="view-bulunamadi" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici">
+                <div class="bulunamadi">
+                    <div class="bn-kod">4<span>&lt;/&gt;</span>4</div>
+                    <h2>Sayfa bulunamadı</h2>
+                    <p>Aradığın sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.<br><code id="bulunamadi-adres"></code></p>
+                    <div class="bn-butonlar">
+                        <button class="btn-proje-kaydet" data-eylem="git" data-hedef="anasayfa"><i class="fa-solid fa-house"></i> Ana Sayfaya Dön</button>
+                        <button class="btn-ikincil" data-eylem="geri-git"><i class="fa-solid fa-arrow-left"></i> Geri Git</button>
+                        <button class="btn-ikincil" data-eylem="iletisim-ac"><i class="fa-solid fa-bug"></i> Hata Bildir</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- E. KENDİ PROFİLİM -->
+        <section id="view-profilim" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici" id="profilim-icerik"></div>
+        </section>
+
+        <!-- F. BAŞKASININ PROFİLİ -->
+        <section id="view-profil" class="uygulama-sayfasi">
+            <div class="sayfa-ortalayici" id="profil-icerik"></div>
+        </section>
+
+        <!-- UYGULAMA ALT BİLGİSİ -->
+        <footer class="uyg-alt-bilgi">
+            <div class="sayfa-ortalayici ince-alt">
+                <span class="ince-logo"><i class="fa-solid fa-code"></i> © 2026 ArdLab</span>
+                <nav class="ince-linkler">
+                <a data-eylem="modal-ac" data-modal="modal-hakkinda">Hakkında</a>
+                <a data-eylem="modal-ac" data-modal="modal-sartlar">Kullanım Şartları ve Gizlilik</a>
+                <a data-eylem="iletisim-ac">Bize Ulaşın</a>
+                <a href="https://github.com/idrisarda" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a>
+                </nav>
+            </div>
+        </footer>
+    </div>
+
+</body>
+</html>
