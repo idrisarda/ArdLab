@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <!-- ArdLab "İmleç" işareti: siyah kare, beyaz "a" ve amber terminal imleci. "a" ile imleç aynı üst/alt çizgide, grup tam ortada. -->
+  <!-- ArdLab "İmleç" işareti: siyah kare, Cascadia Mono (SIL OFL 1.1) "a" harfi ve amber terminal imleci -->
   <rect width="100" height="100" rx="22" fill="#111111"/>
-  <g fill="none" stroke="#ffffff" stroke-width="9">
-    <path d="M22 41 C24.5 36 29.5 33.5 36.5 33.5 C44.5 33.5 48 37 48 44"/>
-    <circle cx="35" cy="56.5" r="10"/>
-  </g>
-  <rect x="43.5" y="40" width="9" height="31" fill="#ffffff"/>
-  <rect x="60.5" y="29" width="19" height="42" fill="#f59e0b"/>
+  <path transform="translate(14.79 69.01) scale(0.036207)" fill="#ffffff" stroke="#ffffff" stroke-width="70" stroke-linejoin="round" d="M818 10 L804 -304 L776 -392 L776 -666 Q776 -772 701.5 -821.5 Q627 -871 480 -875 L226 -882 L246 -1070 L460 -1067 Q723 -1063 850.5 -953.5 Q978 -844 978 -634 L978 -192 L1158 -170 L1158 0 L818 10 Z M444 20 Q278 20 187 -60 Q96 -140 96 -286 Q96 -454 221.5 -544 Q347 -634 576 -634 Q671 -634 745.5 -622.5 Q820 -611 878 -588 L834 -444 Q767 -459 703 -461.5 Q639 -464 572 -464 Q296 -464 296 -296 Q296 -226 343.5 -188 Q391 -150 478 -150 Q577 -150 643.5 -184 Q710 -218 743 -271 Q776 -324 776 -380 L776 -496 L838 -224 L754 -224 L788 -256 Q788 -164 745.5 -102.5 Q703 -41 626 -10.5 Q549 20 444 20 Z"/>
+  <rect x="64" y="29" width="19" height="42" fill="#f59e0b"/>
 </svg>
