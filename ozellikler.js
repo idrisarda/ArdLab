@@ -970,7 +970,8 @@ function iletisimAc() {
         form.dataset.kimlik = kimlik;
         if (kimlik) {
             $('iletisim-ad').value = D.profil.ad || '';
-            $('iletisim-eposta').value = (gecerliEmail(D.profil.iletisimEmail) && D.profil.iletisimEmail) || k.email || '';
+            // Hesabın kayıtlı olduğu e-posta kullanılır (profildeki iletişim e-postası değil)
+            $('iletisim-eposta').value = k.email || (gecerliEmail(D.profil.iletisimEmail) && D.profil.iletisimEmail) || '';
         }
     }
     iletisimSayacGuncelle();
