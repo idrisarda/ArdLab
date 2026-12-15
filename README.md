@@ -34,8 +34,10 @@ Her şey Firebase'in **ücretsiz Spark planı** ile çalışır.
 Bir yerel sunucuyla açman yeterli:
 
 ```bash
-python -m http.server 5500
+python sunucu.py
 ```
+
+(`sunucu.py` önbelleği kapatır ve sadece bu bilgisayardan erişime izin verir.)
 
 Ardından tarayıcıda `http://localhost:5500` adresine git. Kurulum ayrıntıları için [BENIOKU.md](BENIOKU.md) dosyasına bak.
 
