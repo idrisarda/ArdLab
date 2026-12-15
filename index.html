@@ -46,7 +46,7 @@
     <link rel="preconnect" href="https://firestore.googleapis.com">
 
     <!-- Site Stilleri (önce kendi stilimiz yüklenir) -->
-    <link rel="stylesheet" href="style.css?v=2026121523541">
+    <link rel="stylesheet" href="style.css?v=202612152357">
     <!-- Google Fonts ve FontAwesome sayfayı bekletmeden arka planda yüklenir -->
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
@@ -65,9 +65,9 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
-    <script defer src="ozellikler.js?v=2026121523541"></script>
-    <script defer src="yonetim.js?v=2026121523541"></script>
-    <script defer src="app.js?v=2026121523541"></script>
+    <script defer src="ozellikler.js?v=202612152357"></script>
+    <script defer src="yonetim.js?v=202612152357"></script>
+    <script defer src="app.js?v=202612152357"></script>
 </head>
 <body>
 
@@ -85,7 +85,6 @@
          1. İLK AÇILIŞ EKRANI
          ========================================================= -->
     <div id="giris-sayfasi-kapsayici" class="ekran tanitim">
-        <div class="tn-isik" id="tn-isik" aria-hidden="true"></div>
         <!-- Üst menü -->
         <nav class="tn-nav"><div class="tn-kap">
             <a class="tn-logo" data-eylem="tanitim-git" data-hedef="tn-ust"><svg class="ard-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><text x="20" y="69" font-family="'JetBrains Mono', Consolas, monospace" font-weight="800" font-size="58" fill="#fff">a</text><rect x="58" y="30" width="22" height="42" fill="#f59e0b"/></svg> ArdLab</a>
@@ -103,9 +102,8 @@
 
         <!-- Karşılama -->
         <header class="tn-hero" id="tn-ust">
-            <div class="tn-leke tn-l1"></div><div class="tn-leke tn-l2"></div><div class="tn-leke tn-l3"></div>
             <div class="tn-hero-ic">
-                <span class="tn-ust-rozet"><i class="fa-solid fa-wand-magic-sparkles" style="color:#7c3aed"></i> Tamamen ücretsiz · Açık kaynak</span>
+                <span class="tn-ust-rozet">Tamamen ücretsiz · Açık kaynak</span>
                 <h1>Geliştiriciler için<br><span class="tn-grad">her şey tek yerde.</span></h1>
                 <p>Portfolyo, kod paylaşımı, soru-cevap, ekip kurma ve mesajlaşma. Hepsi birbirine bağlı, hepsi Türkçe.</p>
                 <div class="tn-butonlar">
@@ -144,8 +142,8 @@
         </header>
 
         <!-- Özellikler (bento) -->
-        <section class="tn-bolum" id="tn-ozellikler"><div class="tn-leke tn-l7"></div><div class="tn-leke tn-l8"></div><div class="tn-kap tn-orta">
-            <span class="tn-etiket tn-belir"><i class="fa-solid fa-cubes"></i> Özellikler</span>
+        <section class="tn-bolum" id="tn-ozellikler"><div class="tn-kap tn-orta">
+            <span class="tn-etiket tn-belir">Özellikler</span>
             <h2 class="tn-baslik tn-belir">Küçük ama güçlü parçalar</h2>
             <p class="tn-alt-baslik tn-belir">Bir geliştiricinin ihtiyacı olan her şey, birbirine bağlı şekilde tek bir yerde.</p>
             <div class="tn-bento">
@@ -180,7 +178,7 @@
         </div></section>
 
         <!-- Nasıl çalışır -->
-        <section class="tn-bolum tn-bolum-beyaz" id="tn-nasil"><div class="tn-leke tn-l9"></div><div class="tn-kap tn-orta">
+        <section class="tn-bolum tn-bolum-beyaz" id="tn-nasil"><div class="tn-kap tn-orta">
             <span class="tn-etiket tn-belir"><i class="fa-solid fa-route"></i> Nasıl Çalışır?</span>
             <h2 class="tn-baslik tn-belir">3 adımda başla</h2>
             <div class="tn-adimlar">
@@ -191,7 +189,7 @@
         </div></section>
 
         <!-- Sık sorulan sorular -->
-        <section class="tn-bolum" id="tn-sss"><div class="tn-leke tn-l10"></div><div class="tn-leke tn-l11"></div><div class="tn-kap tn-orta">
+        <section class="tn-bolum" id="tn-sss"><div class="tn-kap tn-orta">
             <span class="tn-etiket tn-belir"><i class="fa-solid fa-circle-info"></i> SSS</span>
             <h2 class="tn-baslik tn-belir">Merak edilenler</h2>
             <div class="tn-sss">
@@ -205,7 +203,6 @@
 
         <!-- Son çağrı -->
         <section class="tn-katil">
-            <div class="tn-leke tn-l4"></div><div class="tn-leke tn-l5"></div><div class="tn-leke tn-l6"></div>
             <h2 class="tn-belir">Kod yazan herkes<br><span class="tn-grad">burada buluşuyor.</span></h2>
             <p class="tn-belir">Sen de aramıza katıl, ilk projeni bugün paylaş.</p>
             <div class="tn-butonlar tn-belir">
