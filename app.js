@@ -1597,6 +1597,7 @@ function kesfetCiz() {
 
 // --- PROJELERİM ---
 function projelerimCiz() {
+    if (typeof ghButonGuncelle === 'function') ghButonGuncelle();
     const projeler = [...(D.profil.projeler || [])].sort((a, b) => projeZamani(b) - projeZamani(a));
     const sayilar = {};
     projeler.forEach(p => etiketDizisi(p).forEach(t => {

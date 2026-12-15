@@ -1172,8 +1172,22 @@ async function ghDepolariGetir() {
     ghAktarCiz();
 }
 
+// Projelerim'deki buton: GitHub bağlıysa avatar + @kullanıcı adı, değilse "GitHub'dan İçe Aktar"
+function ghButonGuncelle() {
+    const btn = document.querySelector('.btn-gh-aktar');
+    if (!btn) return;
+    const o = ghOturum();
+    const html = o
+        ? `${o.avatar ? `<img src="${esc(o.avatar)}" alt="" class="gh-btn-avatar">` : '<i class="fa-brands fa-github"></i>'} @${esc(o.login)}`
+        : `<i class="fa-brands fa-github"></i> GitHub'dan İçe Aktar`;
+    if (btn.innerHTML !== html) btn.innerHTML = html;
+    btn.title = o ? `GitHub (@${o.login}) bağlı · depolarını içe aktar` : 'GitHub hesabını bağla ve depolarını içe aktar';
+    btn.classList.toggle('bagli', !!o);
+}
+
 function ghAktarCiz() {
     const o = ghOturum();
+    ghButonGuncelle();
     // Üst kısım: bağlı değilse "Bağla" düğmesi, bağlıysa hesap bilgisi
     yamala($('gh-hesap'), o
         ? `<div class="gh-bagli">
