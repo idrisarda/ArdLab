@@ -667,6 +667,13 @@ async function hesapDurumunuKontrolEt(uid) {
         return;
     }
     D.yonetici = !!(yonetici && yonetici.exists);
+    // Profili olmayan yönetici hesabı ilk kontrolü kaçırıp profil kurulumuna düştüyse doğrudan konsola geç
+    if (D.yonetici && !D.profil) {
+        D.profil = { uid, ad: 'Yönetici', etiket: 'admin', projeler: [], yetenekler: {}, takipEdilenler: [], kaydedilenler: [], sosyal: {} };
+        D.yoneticiHesabi = true;
+        yoneticiDinleyicileriniBaslat();
+        return konsolAc('genel');
+    }
     $('menu-yonetim').hidden = !D.yonetici;
     if (D.yonetici) yoneticiDinleyicileriniBaslat();
     ekraniTazele();
