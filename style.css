@@ -1596,3 +1596,14 @@ a.be-cip:hover { border-color: var(--ana-mavi); color: var(--ana-mavi); }
 @media (prefers-reduced-motion: reduce) {
     .ekran.konsol *, .ekran.konsol *::before { animation: none !important; transition: none !important; }
 }
+
+/* ---------- ArdLab logo işareti (siyah "İmleç": a + amber imleç) ---------- */
+.ard-logo { display: block; width: 30px; height: 30px; flex-shrink: 0; border-radius: 22%; }
+.tn-logo .ard-logo { width: 32px; height: 32px; }
+.tn-altbilgi .tn-logo .ard-logo { width: 28px; height: 28px; }
+.hk-logo .ard-logo { width: 36px; height: 36px; }
+.konsol-logo .ard-logo { width: 36px; height: 36px; }
+.ard-logo-ince { width: 18px; height: 18px; display: inline-block; }
+.ard-logo-buyuk { width: 72px; height: 72px; }
+/* koyu zeminde siyah kare kaybolmasın diye ince bir çerçeve */
+[data-tema="koyu"] .ard-logo, .konsol-logo .ard-logo { box-shadow: 0 0 0 1px rgba(255,255,255,.16); }

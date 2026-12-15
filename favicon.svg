@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
-  <rect width="64" height="64" rx="16" fill="url(#g)"/>
-  <path d="M24 20 L12 32 L24 44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M40 20 L52 32 L40 44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M36 16 L28 48" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- ArdLab "İmleç" işareti: siyah kare, beyaz "a" ve amber terminal imleci (yazı tipine bağlı değil) -->
+  <rect width="100" height="100" rx="22" fill="#111111"/>
+  <circle cx="36" cy="58" r="12.5" fill="none" stroke="#ffffff" stroke-width="9.5"/>
+  <rect x="44.5" y="36" width="9.5" height="39.25" fill="#ffffff"/>
+  <path d="M24 36.5 C27 31 33 29 37.5 29 C45 29 54 32.5 54 43" fill="none" stroke="#ffffff" stroke-width="9.5"/>
+  <rect x="62" y="30" width="19" height="45.25" fill="#f59e0b"/>
 </svg>
