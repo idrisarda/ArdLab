@@ -1607,3 +1607,5 @@ a.be-cip:hover { border-color: var(--ana-mavi); color: var(--ana-mavi); }
 .ard-logo-buyuk { width: 72px; height: 72px; }
 /* koyu zeminde siyah kare kaybolmasın diye ince bir çerçeve */
 [data-tema="koyu"] .ard-logo, .konsol-logo .ard-logo { box-shadow: 0 0 0 1px rgba(255,255,255,.16); }
+/* logodaki "a" her zaman JetBrains Mono ExtraBold olsun (genel yazı tipi kuralı ezmesin) */
+.ard-logo text { font-family: 'JetBrains Mono', Consolas, monospace !important; font-weight: 800 !important; }

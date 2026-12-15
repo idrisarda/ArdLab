@@ -46,9 +46,9 @@
     <link rel="preconnect" href="https://firestore.googleapis.com">
 
     <!-- Site Stilleri (önce kendi stilimiz yüklenir) -->
-    <link rel="stylesheet" href="style.css?v=202612152349">
+    <link rel="stylesheet" href="style.css?v=2026121523541">
     <!-- Google Fonts ve FontAwesome sayfayı bekletmeden arka planda yüklenir -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
@@ -65,15 +65,15 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
-    <script defer src="ozellikler.js?v=202612152349"></script>
-    <script defer src="yonetim.js?v=202612152349"></script>
-    <script defer src="app.js?v=202612152349"></script>
+    <script defer src="ozellikler.js?v=2026121523541"></script>
+    <script defer src="yonetim.js?v=2026121523541"></script>
+    <script defer src="app.js?v=2026121523541"></script>
 </head>
 <body>
 
     <!-- YÜKLENİYOR EKRANI -->
     <div id="yukleme-ekrani">
-        <img class="ard-logo ard-logo-buyuk" src="favicon.svg?v=4" alt="">
+        <svg class="ard-logo ard-logo-buyuk" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><text x="20" y="69" font-family="'JetBrains Mono', Consolas, monospace" font-weight="800" font-size="58" fill="#fff">a</text><rect x="58" y="30" width="22" height="42" fill="#f59e0b"/></svg>
         <div class="spinner"></div>
         <span>ArdLab yükleniyor...</span>
     </div>
@@ -88,7 +88,7 @@
         <div class="tn-isik" id="tn-isik" aria-hidden="true"></div>
         <!-- Üst menü -->
         <nav class="tn-nav"><div class="tn-kap">
-            <a class="tn-logo" data-eylem="tanitim-git" data-hedef="tn-ust"><img class="ard-logo " src="favicon.svg?v=4" alt=""> ArdLab</a>
+            <a class="tn-logo" data-eylem="tanitim-git" data-hedef="tn-ust"><svg class="ard-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><text x="20" y="69" font-family="'JetBrains Mono', Consolas, monospace" font-weight="800" font-size="58" fill="#fff">a</text><rect x="58" y="30" width="22" height="42" fill="#f59e0b"/></svg> ArdLab</a>
             <div class="tn-linkler">
                 <a data-eylem="tanitim-git" data-hedef="tn-ozellikler">Özellikler</a>
                 <a data-eylem="tanitim-git" data-hedef="tn-nasil">Nasıl Çalışır?</a>
@@ -216,7 +216,7 @@
 
         <footer class="uyg-alt-bilgi tn-alt">
             <div class="tn-kap ince-alt">
-                <span class="ince-logo"><img class="ard-logo ard-logo-ince" src="favicon.svg?v=4" alt=""> © 2026 ArdLab</span>
+                <span class="ince-logo"><svg class="ard-logo ard-logo-ince" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><text x="20" y="69" font-family="'JetBrains Mono', Consolas, monospace" font-weight="800" font-size="58" fill="#fff">a</text><rect x="58" y="30" width="22" height="42" fill="#f59e0b"/></svg> © 2026 ArdLab</span>
                 <nav class="ince-linkler">
                 <a data-eylem="modal-ac" data-modal="modal-hakkinda">Hakkında</a>
                 <a data-eylem="modal-ac" data-modal="modal-sartlar">Kullanım Şartları ve Gizlilik</a>
@@ -378,7 +378,7 @@
         <div class="modal-kutu modal-genis">
             <div class="modal-ust"><h3><i class="fa-solid fa-circle-info" style="color:var(--ana-mavi);"></i> ArdLab Hakkında</h3><button type="button" class="modal-kapat" data-eylem="modal-kapat"><i class="fa-solid fa-xmark"></i></button></div>
             <div class="hakkinda">
-                <div class="hk-logo"><img class="ard-logo " src="favicon.svg?v=4" alt=""> ArdLab</div>
+                <div class="hk-logo"><svg class="ard-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><text x="20" y="69" font-family="'JetBrains Mono', Consolas, monospace" font-weight="800" font-size="58" fill="#fff">a</text><rect x="58" y="30" width="22" height="42" fill="#f59e0b"/></svg> ArdLab</div>
                 <p class="hk-ozet">ArdLab, Türkçe konuşan geliştiricilerin projelerini sergilediği, kod paylaştığı, soru sorup cevapladığı ve birlikte ekip kurduğu <b>ücretsiz ve açık kaynak</b> bir geliştirici sosyal ağıdır.</p>
 
                 <h4><i class="fa-solid fa-bullseye"></i> Amaç</h4>
@@ -779,7 +779,7 @@
     <!-- YÖNETİM KONSOLU (tam ekran, sadece yöneticiler) -->
     <div id="yonetim-ekrani" class="ekran konsol">
         <aside class="konsol-yan">
-            <div class="konsol-logo"><img class="ard-logo " src="favicon.svg?v=4" alt=""><div><b>ArdLab</b><small>Yönetim Konsolu</small></div></div>
+            <div class="konsol-logo"><svg class="ard-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><text x="20" y="69" font-family="'JetBrains Mono', Consolas, monospace" font-weight="800" font-size="58" fill="#fff">a</text><rect x="58" y="30" width="22" height="42" fill="#f59e0b"/></svg><div><b>ArdLab</b><small>Yönetim Konsolu</small></div></div>
             <nav class="konsol-menu" id="konsol-menu"></nav>
             <div class="konsol-yan-alt" id="konsol-yan-alt"></div>
         </aside>
@@ -802,7 +802,7 @@
         <nav class="ust-menu">
             <div class="sayfa-ortalayici ust-menu-ic">
                 <div class="logo-metni" data-eylem="git" data-hedef="anasayfa">
-                    <img class="ard-logo " src="favicon.svg?v=4" alt=""> <span>ArdLab</span>
+                    <svg class="ard-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><text x="20" y="69" font-family="'JetBrains Mono', Consolas, monospace" font-weight="800" font-size="58" fill="#fff">a</text><rect x="58" y="30" width="22" height="42" fill="#f59e0b"/></svg> <span>ArdLab</span>
                 </div>
 
                 <div class="arama-kutusu-kapsayici" id="arama-kapsayici">
@@ -1117,7 +1117,7 @@
         <!-- UYGULAMA ALT BİLGİSİ -->
         <footer class="uyg-alt-bilgi">
             <div class="sayfa-ortalayici ince-alt">
-                <span class="ince-logo"><img class="ard-logo ard-logo-ince" src="favicon.svg?v=4" alt=""> © 2026 ArdLab</span>
+                <span class="ince-logo"><svg class="ard-logo ard-logo-ince" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111"/><text x="20" y="69" font-family="'JetBrains Mono', Consolas, monospace" font-weight="800" font-size="58" fill="#fff">a</text><rect x="58" y="30" width="22" height="42" fill="#f59e0b"/></svg> © 2026 ArdLab</span>
                 <nav class="ince-linkler">
                 <a data-eylem="modal-ac" data-modal="modal-hakkinda">Hakkında</a>
                 <a data-eylem="modal-ac" data-modal="modal-sartlar">Kullanım Şartları ve Gizlilik</a>
