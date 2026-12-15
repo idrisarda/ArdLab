@@ -1106,8 +1106,18 @@ async function ghBaglan() {
     if (btn) butonYukleniyor(btn, true, 'GitHub açılıyor...');
     try {
         const githubBagli = k.providerData.some(p => p.providerId === 'github.com');
-        const sonuc = githubBagli ? await k.reauthenticateWithPopup(saglayici) : await k.linkWithPopup(saglayici);
-        const token = sonuc.credential && sonuc.credential.accessToken;
+        let token = '';
+        try {
+            const sonuc = githubBagli ? await k.reauthenticateWithPopup(saglayici) : await k.linkWithPopup(saglayici);
+            token = sonuc.credential && sonuc.credential.accessToken;
+        } catch (err) {
+            // GitHub'ın e-postası başka bir ArdLab hesabında kayıtlıysa Firebase hesabı birleştirmez,
+            // ama GitHub'ın verdiği erişim iznini hatayla birlikte döndürür. Depoları okumak için
+            // bu izin yeterli: GitHub girişini hesaba eklemeden devam edilir.
+            const yedekToken = err && err.credential && err.credential.accessToken;
+            if (!yedekToken) throw err;
+            token = yedekToken;
+        }
         if (!token) throw new Error('GitHub erişim izni alınamadı.');
         const kim = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' } });
         if (!kim.ok) throw new Error('GitHub hesabı doğrulanamadı.');
