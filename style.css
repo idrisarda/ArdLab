@@ -1535,3 +1535,64 @@ a.be-cip:hover { border-color: var(--ana-mavi); color: var(--ana-mavi); }
     .k-kpi-izgara { grid-template-columns: 1fr 1fr; }
     .konsol-arama input { width: 150px; }
 }
+
+/* ---------- Yönetim konsolu animasyonları ---------- */
+@keyframes kYukari { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes kSoldan { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes kBuyu { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes kNabiz { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 70% { box-shadow: 0 0 0 8px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+@keyframes kParla { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+
+/* bölüm açılışı */
+.k-giris > * { animation: kYukari .45s cubic-bezier(.2,.8,.2,1) both; }
+.k-giris > *:nth-child(2) { animation-delay: .08s; }
+.k-giris > *:nth-child(3) { animation-delay: .16s; }
+.k-giris .k-kpi-izgara { animation: none; }
+.k-giris .k-kpi { animation: kYukari .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+.k-giris .k-sutun-yigin { transform-origin: bottom; animation: kBuyu .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.25s + var(--i, 0) * 35ms); }
+.k-giris .k-akis-satir { animation: kSoldan .4s ease-out both; animation-delay: calc(.3s + var(--i, 0) * 45ms); }
+.k-giris .k-tablo tbody tr { animation: kYukari .38s ease-out both; animation-delay: calc(.05s + var(--i, 0) * 35ms); }
+.k-giris .k-kart-liste > * { animation: kYukari .4s ease-out both; }
+.k-giris .k-kart-liste > *:nth-child(2) { animation-delay: .06s; }
+.k-giris .k-kart-liste > *:nth-child(3) { animation-delay: .12s; }
+.k-giris .k-kart-liste > *:nth-child(n+4) { animation-delay: .18s; }
+.k-giris .k-bekleyen-satir { animation: kSoldan .4s ease-out both; }
+.k-giris .k-bekleyen-satir:nth-child(2) { animation-delay: .08s; }
+.k-giris .k-bekleyen-satir:nth-child(3) { animation-delay: .16s; }
+
+/* menü: aktif çizgisi ve kayma */
+.konsol-menu-ogesi { position: relative; }
+.konsol-menu-ogesi::before { content: ''; position: absolute; left: -14px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: #60a5fa; transform: scaleY(0); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.konsol-menu-ogesi.aktif::before { transform: scaleY(1); }
+.konsol-menu-ogesi i { transition: transform .2s, color .2s; }
+.konsol-menu-ogesi:hover i { transform: translateX(2px) scale(1.08); }
+.konsol-menu-ogesi b.uyari { animation: kParla 1.8s ease-in-out infinite; }
+.konsol-yan { animation: kSoldan .5s ease-out both; }
+
+/* canlı göstergesi */
+.konsol-canli .canli-nokta { animation: kNabiz 1.8s infinite; }
+
+/* kartlar ve düğmeler */
+.k-kpi { transition: border-color .2s, transform .2s, box-shadow .2s; }
+.k-kpi:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,42,.08); }
+.k-kpi-ikon { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.k-kpi:hover .k-kpi-ikon { transform: rotate(-8deg) scale(1.08); }
+.k-panel { transition: box-shadow .2s; }
+.k-panel:hover { box-shadow: 0 8px 22px rgba(15,23,42,.06); }
+.k-sutun-yigin { transition: filter .15s; }
+.k-sutun:hover .k-sutun-yigin { filter: brightness(1.12); }
+.k-tablo tbody tr { transition: background .15s; }
+.k-btn, .k-bekleyen-satir, .k-akis-satir, .k-alt-sekmeler button, .konsol-ikon-btn { transition: border-color .15s, color .15s, background .15s, transform .12s; }
+.k-btn:active, .k-kpi:active, .k-bekleyen-satir:active, .konsol-ikon-btn:active { transform: scale(.96); }
+.k-bekleyen-satir .fa-chevron-right { transition: transform .2s; }
+.k-bekleyen-satir:hover .fa-chevron-right { transform: translateX(3px); }
+
+/* çekmece içeriği kademeli gelsin */
+.konsol-cekmece:not([hidden]) .k-cekmece-govde > * { animation: kYukari .35s ease-out both; }
+.konsol-cekmece:not([hidden]) .k-cekmece-govde > *:nth-child(2) { animation-delay: .04s; }
+.konsol-cekmece:not([hidden]) .k-cekmece-govde > *:nth-child(3) { animation-delay: .08s; }
+.konsol-cekmece:not([hidden]) .k-cekmece-govde > *:nth-child(n+4) { animation-delay: .12s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ekran.konsol *, .ekran.konsol *::before { animation: none !important; transition: none !important; }
+}

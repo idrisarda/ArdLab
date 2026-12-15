@@ -19,7 +19,7 @@ const KONSOL_BOLUMLER = [
     ['iletisim', 'fa-envelope', 'İletişim', 'Bize Ulaşın formundan gelen mesajlar'],
     ['engelliler', 'fa-ban', 'Engellenenler', 'Siteye girişi engellenen kullanıcılar']
 ];
-const K = { bolum: 'genel', arama: '', sikayetSekme: 'acik', cekmece: null };
+const K = { bolum: 'genel', arama: '', sikayetSekme: 'acik', cekmece: null, sonCizilen: null };
 
 /* ---------- Yardımcılar ---------- */
 function kZaman(v) {
@@ -42,7 +42,7 @@ function kTablo(basliklar, satirlar, bosMetin) {
     if (!satirlar.length) return `<div class="k-bos"><i class="fa-regular fa-folder-open"></i><p>${esc(K.arama ? `"${K.arama}" için sonuç yok.` : bosMetin)}</p></div>`;
     return `<div class="k-tablo-kap"><table class="k-tablo">
         <thead><tr>${basliklar.map(b => `<th>${b}</th>`).join('')}</tr></thead>
-        <tbody>${satirlar.join('')}</tbody></table></div>
+        <tbody>${satirlar.map((s, i) => s.replace('<tr', `<tr style="--i:${Math.min(i, 14)}"`)).join('')}</tbody></table></div>
         <div class="k-tablo-alt">${satirlar.length} kayıt</div>`;
 }
 function kIslem(ikon, metin, eylem, veri = {}, tehlike = false) {
@@ -67,6 +67,7 @@ function konsolAc(bolum) {
 }
 function konsolKapat() {
     D.konsolAcik = false;
+    K.sonCizilen = null;
     K.cekmece = null;
     ekranGoster('uygulama');
     git('anasayfa');
@@ -110,6 +111,31 @@ function konsolCiz() {
     }[K.bolum] || kGenelHTML;
     yamala($('konsol-icerik'), cizici());
     kCekmeceCiz();
+    // Giriş animasyonu sadece bölüm değişince (canlı güncellemelerde tekrar oynamaz)
+    if (K.sonCizilen !== K.bolum) { K.sonCizilen = K.bolum; kGirisAnimasyonu(); }
+}
+
+function kGirisAnimasyonu() {
+    const ic = $('konsol-icerik');
+    ic.classList.remove('k-giris');
+    void ic.offsetWidth;                       // animasyonu baştan başlat
+    ic.classList.add('k-giris');
+    clearTimeout(kGirisAnimasyonu.z);
+    kGirisAnimasyonu.z = setTimeout(() => ic.classList.remove('k-giris'), 1400);
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Sayılar 0'dan yukarı sayarak gelsin
+    ic.querySelectorAll('.k-kpi strong').forEach(el => {
+        const hedef = Number(el.textContent) || 0;
+        if (hedef < 2) return;
+        const sure = 700, bas = Date.now();
+        const adim = () => {
+            const t = Math.min(1, (Date.now() - bas) / sure);
+            el.textContent = Math.round(hedef * (1 - Math.pow(1 - t, 3)));
+            if (t < 1) setTimeout(adim, 16);
+        };
+        el.textContent = '0';
+        adim();
+    });
 }
 
 /* ---------- Genel Bakış ---------- */
@@ -149,7 +175,7 @@ function kGenelHTML() {
     const toplamlar = gunler.map((_, i) => seriler.reduce((t, s) => t + s.sayi[i], 0));
     const enCok = Math.max(1, ...toplamlar);
     const grafik = `<div class="k-grafik">${gunler.map((g, i) => `
-        <div class="k-sutun" title="${esc(new Date(g).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }))}: ${seriler.map(s => `${s.ad} ${s.sayi[i]}`).join(', ')}">
+        <div class="k-sutun" style="--i:${i}" title="${esc(new Date(g).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }))}: ${seriler.map(s => `${s.ad} ${s.sayi[i]}`).join(', ')}">
             <div class="k-sutun-yigin" style="height:${Math.round(toplamlar[i] / enCok * 100)}%">${seriler.map(s => s.sayi[i] ? `<span class="${s.renk}" style="flex:${s.sayi[i]}"></span>` : '').join('')}</div>
             <small>${new Date(g).getDate()}</small>
         </div>`).join('')}</div>
@@ -173,7 +199,7 @@ function kGenelHTML() {
 
     return `
     <div class="k-kpi-izgara">${kartlar.map(([ikon, renk, sayi, ad, alt, hedef]) => `
-        <button class="k-kpi" data-eylem="k-bolum" data-bolum="${hedef}">
+        <button class="k-kpi" style="--i:${kartlar.findIndex(k => k[5] === hedef)}" data-eylem="k-bolum" data-bolum="${hedef}">
             <span class="k-kpi-ikon ${renk}"><i class="fa-solid ${ikon}"></i></span>
             <div><strong>${sayi}</strong><span>${ad}</span><small>${esc(alt)}</small></div>
         </button>`).join('')}</div>
@@ -187,8 +213,8 @@ function kGenelHTML() {
         </section>
     </div>
     <section class="k-panel"><header><h3><i class="fa-solid fa-clock-rotate-left"></i> Son Hareketler</h3></header>
-        <div class="k-akis">${hareketler.length ? hareketler.map(h => `
-            <button class="k-akis-satir" data-eylem="k-detay" data-tip="${h.cek.tip}" data-id="${esc(h.cek.id)}">
+        <div class="k-akis">${hareketler.length ? hareketler.map((h, i) => `
+            <button class="k-akis-satir" style="--i:${i}" data-eylem="k-detay" data-tip="${h.cek.tip}" data-id="${esc(h.cek.id)}">
                 <span class="k-akis-ikon ${h.renk}"><i class="fa-solid ${h.ikon}"></i></span><span class="k-akis-metin">${h.metin}</span><small>${esc(gecenZaman(h.z))}</small>
             </button>`).join('') : '<p class="gri">Henüz hareket yok.</p>'}</div>
     </section>`;
