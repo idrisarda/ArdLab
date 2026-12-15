@@ -414,7 +414,7 @@ function etiketTeknoEslesir(etiket, anahtar) {
    ========================================================= */
 const EKRANLAR = {
     giris: 'giris-sayfasi-kapsayici', kurulum: 'kurulum-ekrani', uygulama: 'ana-uygulama-kapsayici',
-    engel: 'engel-ekrani'
+    engel: 'engel-ekrani', yonetim: 'yonetim-ekrani'
 };
 
 function ekranGoster(ad) {
@@ -510,7 +510,7 @@ $('giris-formu').addEventListener('submit', async (e) => {
     try {
         const kalicilik = $('beni-hatirla').checked ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION;
         await auth.setPersistence(kalicilik);
-        await auth.signInWithEmailAndPassword($('giris-email').value.trim(), $('giris-sifre').value);
+        await auth.signInWithEmailAndPassword(girisEpostasi($('giris-email').value), $('giris-sifre').value);
         $('giris-sifre').value = '';
     } catch (err) {
         formHata('giris-hata', hataMetni(err));
@@ -535,6 +535,14 @@ $('sifre-formu').addEventListener('submit', async (e) => {
         butonYukleniyor(btn, false);
     }
 });
+
+// Giriş kutusuna e-posta ya da "admin" kullanıcı adı yazılabilir
+const YONETICI_EPOSTA = 'admin@ardlab.web.app';
+function girisEpostasi(deger) {
+    const v = String(deger || '').trim();
+    if (!v.includes('@') && v.toLocaleLowerCase('tr-TR') === 'admin') return YONETICI_EPOSTA;
+    return v;
+}
 
 function saglayiciOlustur(tur) {
     return tur === 'google' ? new firebase.auth.GoogleAuthProvider() : new firebase.auth.GithubAuthProvider();
@@ -566,7 +574,8 @@ function durumuSifirla() {
     Object.assign(D, {
         uid: null, profil: null, yonetici: false, kullanicilar: [], kullanicilarYuklendi: false,
         begeniler: [], yorumlar: [], mesajlar: [], bildirimler: [], sikayetler: [], engelliler: [], iletisim: [], gonderiler: [],
-        aktifSohbet: null, baskaUid: null, aktifSayfa: null, projeListesi: null, gorselTasimaYapildi: false
+        aktifSohbet: null, baskaUid: null, aktifSayfa: null, projeListesi: null, gorselTasimaYapildi: false,
+        konsolAcik: false, yoneticiHesabi: false
     });
     begeniIndeksi(); yorumIndeksi(); takipIndeksi();
     ozellikDurumunuSifirla();
@@ -607,14 +616,27 @@ async function oturumuBaslat(kullanici) {
         }
     }
 
+    // Sosyal profili olmayan yönetici hesabı (ör. "admin") profil kurulumuna değil, yönetim konsoluna açılır
+    let yoneticiHesabi = false;
+    if (!profil) {
+        const y = await db.collection('yoneticiler').doc(kullanici.uid).get().catch(() => null);
+        yoneticiHesabi = !!(y && y.exists);
+    }
+
     if (profil) {
         D.profil = profil;
         uygulamayiAc();
+    } else if (yoneticiHesabi) {
+        // Sadece bellekte tutulan boş profil: veritabanına yazılmaz, yönetici sosyal sitede görünmez
+        D.profil = { uid: kullanici.uid, ad: 'Yönetici', etiket: 'admin', projeler: [], yetenekler: {}, takipEdilenler: [], kaydedilenler: [], sosyal: {} };
+        D.yoneticiHesabi = true;
+        D.yonetici = true;
     } else {
         kurulumAc('yeni');
     }
     dinleyicileriBaslat();
     yuklemeBitir();
+    if (D.yoneticiHesabi) { yoneticiDinleyicileriniBaslat(); konsolAc('genel'); return; }
     hesapDurumunuKontrolEt(kullanici.uid);
     if (profil) dogrulamaDurumunuEsle();
 }
@@ -936,6 +958,7 @@ function sayfaGoster(ad) {
 }
 
 function aktifSayfayiCiz() {
+    if (D.konsolAcik && typeof konsolCiz === 'function') return konsolCiz();
     if (!D.profil) return;
     sayaclariGuncelle();
     bildirimleriCiz();
@@ -2798,26 +2821,14 @@ function sikayetHedefOzeti(s) {
     return k ? `<b>${esc(k.ad)}</b> <small>${esc(kullaniciEtiketi(k))}</small>` : '<i>(Kullanıcı silinmiş)</i>';
 }
 
-function yonetimCiz() {
-    if (!D.yonetici) return yamala($('yonetim-liste'), `<div class="bos-durum">Bu sayfaya erişim yetkin yok.</div>`);
-    document.querySelectorAll('#view-yonetim .sekme-btn').forEach(b => b.classList.toggle('aktif', b.dataset.sekme === D.yonetimSekme));
-
+// Şikayet / engelli / iletişim listelerini üretir (eski panel ve yeni konsol ortak kullanır)
+function yonetimListeHTML(sekme) {
+    let html = '';
     const acik = D.sikayetler.filter(s => s.durum === 'acik');
     const kapali = D.sikayetler.filter(s => s.durum !== 'acik');
-    yamala($('yonetim-istatistik'), [
-        ['fa-flag', acik.length, 'Açık şikayet'], ['fa-circle-check', kapali.length, 'Kapatılan'],
-        ['fa-ban', D.engelliler.length, 'Engelli kullanıcı'], ['fa-users', D.kullanicilar.length, 'Toplam kullanıcı'],
-        ['fa-envelope', (D.iletisim || []).filter(m => m.durum === 'yeni').length, 'Yeni iletişim mesajı']
-    ].map(([i, s, a]) => `<div class="istatistik-karti"><i class="fa-solid ${i}"></i><div><strong>${s}</strong><span>${a}</span></div></div>`).join(''));
-
-    const yeniMesaj = (D.iletisim || []).filter(m => m.durum === 'yeni').length;
-    const sekmeSayac = $('iletisim-sekme-sayac');
-    if (sekmeSayac) { sekmeSayac.hidden = !yeniMesaj; sekmeSayac.textContent = yeniMesaj; }
-
-    let html = '';
-    if (D.yonetimSekme === 'iletisim') {
+    if (sekme === 'iletisim') {
         html = iletisimMesajlariHTML();
-    } else if (D.yonetimSekme === 'engelli') {
+    } else if (sekme === 'engelli') {
         html = D.engelliler.length ? D.engelliler.map(e => {
             const k = kisiBul(e.uid);
             return `<div class="sikayet-karti">
@@ -2830,7 +2841,7 @@ function yonetimCiz() {
             </div>`;
         }).join('') : `<div class="bos-durum">Engellenmiş kullanıcı yok.</div>`;
     } else {
-        const liste = D.yonetimSekme === 'acik' ? acik : kapali.slice(0, 50);
+        const liste = sekme === 'acik' ? acik : kapali.slice(0, 50);
         html = liste.length ? liste.map(s => {
             const gonderen = kisiBul(s.gonderen);
             const hedefKisi = s.hedefUid && kisiBul(s.hedefUid);
@@ -2849,8 +2860,30 @@ function yonetimCiz() {
                     </div>` : ''}
                 </div>
             </div>`;
-        }).join('') : `<div class="bos-durum">${D.yonetimSekme === 'acik' ? '🎉 Bekleyen şikayet yok.' : 'Kapatılmış şikayet yok.'}</div>`;
+        }).join('') : `<div class="bos-durum">${sekme === 'acik' ? '🎉 Bekleyen şikayet yok.' : 'Kapatılmış şikayet yok.'}</div>`;
     }
+    return html;
+}
+
+function yonetimCiz() {
+    // Yöneticiler artık tam ekran yönetim konsolunu kullanır
+    if (D.yonetici && typeof konsolAc === 'function') return konsolAc();
+    if (!D.yonetici) return yamala($('yonetim-liste'), `<div class="bos-durum">Bu sayfaya erişim yetkin yok.</div>`);
+    document.querySelectorAll('#view-yonetim .sekme-btn').forEach(b => b.classList.toggle('aktif', b.dataset.sekme === D.yonetimSekme));
+
+    const acik = D.sikayetler.filter(s => s.durum === 'acik');
+    const kapali = D.sikayetler.filter(s => s.durum !== 'acik');
+    yamala($('yonetim-istatistik'), [
+        ['fa-flag', acik.length, 'Açık şikayet'], ['fa-circle-check', kapali.length, 'Kapatılan'],
+        ['fa-ban', D.engelliler.length, 'Engelli kullanıcı'], ['fa-users', D.kullanicilar.length, 'Toplam kullanıcı'],
+        ['fa-envelope', (D.iletisim || []).filter(m => m.durum === 'yeni').length, 'Yeni iletişim mesajı']
+    ].map(([i, s, a]) => `<div class="istatistik-karti"><i class="fa-solid ${i}"></i><div><strong>${s}</strong><span>${a}</span></div></div>`).join(''));
+
+    const yeniMesaj = (D.iletisim || []).filter(m => m.durum === 'yeni').length;
+    const sekmeSayac = $('iletisim-sekme-sayac');
+    if (sekmeSayac) { sekmeSayac.hidden = !yeniMesaj; sekmeSayac.textContent = yeniMesaj; }
+
+    const html = yonetimListeHTML(D.yonetimSekme);
     yamala($('yonetim-liste'), html);
 }
 

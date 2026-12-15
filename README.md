@@ -11,7 +11,8 @@ Türkçe konuşan geliştiricilerin projelerini sergilediği, kod paylaştığı
 - **Soru-Cevap**: oylama, en iyi cevabı seçme, çözülmemiş sorular
 - **Ekip Bul**: rol bazlı ilan, başvuru (GitHub / proje ekleme), kabul, red, ekipten çıkarma
 - **Mesajlaşma ve bildirimler**
-- **Şikayet ve yönetim paneli**, Bize Ulaşın formu
+- **Yönetim konsolu**: tam ekran admin paneli (istatistikler, kullanıcı/içerik tabloları, şikayetler, engelleme)
+- **Bize Ulaşın** formu
 - Açık / koyu tema, mobil uyumlu tasarım
 
 ## Kullanılan teknolojiler
@@ -26,6 +27,7 @@ Her şey Firebase'in **ücretsiz Spark planı** ile çalışır.
 | `style.css` | Tasarım: açık/koyu tema, mobil uyum |
 | `app.js` | Ana kod: Firebase, giriş, profil, projeler, mesajlar |
 | `ozellikler.js` | Ek özellikler: Markdown, Ekip Bul, Soru-Cevap, iletişim, GitHub aktarma |
+| `yonetim.js` | Yönetim konsolu (sadece yöneticiler) |
 | `firestore.rules` | Veritabanı güvenlik kuralları |
 
 ## Çalıştırma

@@ -156,6 +156,21 @@ firebase deploy --only firestore:rules
 
 Siteye ilk gelen kişi artık "Modern Bento" tanıtım sayfasını görür: karşılama, kaydırdıkça düzleşen site görüntüsü, özellikler (bento kutuları), 3 adımda başla, SSS ve "Ücretsiz Katıl" bölümü. Tüm butonlar gerçek kayıt / giriş / Google / GitHub pencerelerini açar. Kodu: `index.html` (#giris-sayfasi-kapsayici), `style.css` bölüm 14, `ozellikler.js` bölüm 7. Önceki giriş ekranının yedeği: `C:\ArdLab\ArdLab3-yedek-2026-12-12_1836`
 
+## Yönetim Konsolu ve "admin" girişi
+
+Yöneticiler, sitenin geri kalanından ayrı, tam ekran bir **Yönetim Konsolu** kullanır (`yonetim.js`):
+Genel Bakış (istatistikler, 14 günlük aktivite grafiği, bekleyen işler, son hareketler), Kullanıcılar,
+Projeler, Gönderiler, Soru-Cevap, Ekip İlanları, Şikayetler, İletişim ve Engellenenler. Her listede arama,
+sağdan açılan detay paneli, silme ve engelleme işlemleri vardır.
+
+**Sadece yönetim için hesap (sosyal profili yok):**
+1. Firebase Console → Authentication → Users → **Add user**: e-posta `admin@ardlab.web.app`, şifreyi kendin belirle.
+2. Oluşan kullanıcının **User UID** değerini kopyala.
+3. Firestore Database → `yoneticiler` koleksiyonu → **Add document**: Document ID = bu UID, bir alan ekle (ör. `rol: "admin"`).
+4. Giriş ekranında e-posta kutusuna sadece **`admin`** yazıp şifreyle giriş yap; doğrudan konsol açılır.
+
+Profili olan bir hesap da `yoneticiler` koleksiyonuna eklenirse menüdeki **Yönetim Paneli** ile konsola girer, **Siteye Dön** ile çıkar.
+
 ## Finalize eklemeleri (Aralık 2026)
 
 | Özellik | Nerede | Not |

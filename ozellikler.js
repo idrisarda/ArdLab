@@ -1361,6 +1361,7 @@ const OZELLIK_EYLEMLERI = {
 
 function ozellikleriBaslat() {
     Object.assign(EYLEMLER, OZELLIK_EYLEMLERI);
+    if (typeof KONSOL_EYLEMLERI !== 'undefined') { Object.assign(EYLEMLER, KONSOL_EYLEMLERI); konsolBaslat(); }
     Object.assign(D, { ekipSekme: 'tum', ekipKategori: 'Tümü', soruSekme: 'yeni', soruEtiket: null, detaySekme: 'aciklama', demoTelefon: false });
     ozellikDurumunuSifirla();
 
